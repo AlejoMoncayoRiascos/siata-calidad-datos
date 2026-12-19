@@ -10,7 +10,7 @@ Pedí apoyo para interpretar el enunciado, contrastar mis hipótesis con literat
 - **Claude** preparó un perfil de los cuatro archivos, revisó el cálculo circular del viento y contrastó las guías y catálogos con los análisis. La distribución diaria de radiación motivó revisar el reloj. La evidencia de UTC es la guía 111. Se corrigieron dos interpretaciones iniciales al consultar las tablas. El código 2 distingue la entrega tardía y el 1567 por sí solo no identifica una tormenta.
 - **Gemini** cuestionó el plan de pruebas, la calibración del pronóstico y el boceto. De esa revisión quedaron las pruebas de regresión y el diseño previo del tablero. Se descartaron una calibración fija para varios meses y la interpretación de todo nivel negativo como válido.
 - **ChatGPT con Codex** también contrastó los 20 archivos mensuales y propuso la auditoría. Se retiró la atribución de las diferencias de etiqueta a una intervención manual porque dos cortes no prueban la causa.
-- También aporté una revisión externa con posibles objeciones de un evaluador. Sus puntajes son estimaciones. Pedí contrastar las observaciones con el enunciado y las mediciones.
+- El 19 de diciembre pedí a **Claude** que evaluara el repositorio contra la rúbrica. Según su revisión, ejecutó `reproducir.py --verificar` en un entorno aislado y recalculó cifras clave. Sus observaciones orientaron las mejoras del cuaderno, los gráficos y las pruebas automáticas. Sus puntajes son estimaciones.
 
 ## Qué aporté y qué cambió durante el trabajo
 
@@ -61,7 +61,11 @@ Para facilitar una revisión independiente, pedí una comprobación que pudiera 
 
 ## Revisión solicitada tras el envío del enlace
 
-Pedí hacer visibles los resultados del cuaderno y automatizar las pruebas. Codex añadió las dependencias y separó la comprobación con originales de las pruebas con casos pequeños. En el entorno del asistente el núcleo externo de Jupyter no pudo iniciar la comunicación local. Codex ejecutó el cuaderno con IPython en el mismo proceso mediante Ploomber Engine y conservó las salidas. El recorrido ordinario usa Jupyter y los agregados versionados. Mi ejecución personal en Windows sigue correspondiendo a ba5a904.
+La última revisión de Claude mencionó 24 de 25 archivos coincidentes sin identificar la diferencia. Codex repitió la verificación de `v1.0.0` con los originales en Linux y obtuvo 25 de 25 tanto en Python 3.12 como en 3.13. La causa de la discrepancia queda abierta. GitHub Actions comprueba las pruebas públicas y el cuaderno. Mi reproducción personal en Windows corresponde a [ba5a904](https://github.com/AlejoMoncayoRiascos/siata-calidad-datos/commit/ba5a904e1738ee158dbbf310c05b74ed59fe9287).
+
+También pedí contrastar las objeciones con la entrega. La tabla de 1.6 ya existía. Codex facilitó su acceso desde el índice y precisó en B6 para qué variables el suavizado se aproxima a la persistencia. Esta revisión documental conserva los modelos y los resultados.
+
+Pedí hacer visibles los resultados del cuaderno y automatizar las pruebas. Codex añadió las dependencias y separó la comprobación con originales de las pruebas con casos pequeños. En el entorno del asistente el núcleo externo de Jupyter no pudo iniciar la comunicación local. Codex ejecutó el cuaderno con IPython en el mismo proceso mediante Ploomber Engine y conservó las salidas. El recorrido ordinario usa Jupyter y los agregados versionados.
 
 También pedí gráficos, un modelo estadístico adicional y evidencia contra el uso de información futura. Codex programó y ejecutó seis figuras, STL, ACF y PACF en tramos continuos, ETS(A,N,N) y las dos matrices de Spearman. Se explica el parentesco de ARX con una autorregresión restringida, se distingue ARX de ETS y se mantienen visibles las limitaciones de abril. El asistente cambió observaciones futuras en copias en memoria y comprobó que las predicciones anteriores permanecían iguales. La nueva selección con febrero conserva los cuatro ganadores. El cuaderno ahora permite comparar perfiles semanales, rezagos y matrices. Esas comprobaciones adicionales corresponden al asistente.
 

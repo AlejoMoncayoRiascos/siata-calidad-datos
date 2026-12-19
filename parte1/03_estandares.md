@@ -1,6 +1,7 @@
 # Control de calidad de las cuatro redes de SIATA
 
-**Preguntas 1.5 y 1.6 · Propuesta para revisión**  
+**Preguntas 1.5 y 1.6 · Estándares y controles**
+
 Una prueba puede detectar una lectura que requiere revisión. Para declarar que un instrumento está fuera de tolerancia hace falta contrastarlo con una referencia y conocer la incertidumbre de la comparación. Para decidir si se publica un acumulado hay que evaluar la cobertura de su ventana.
 
 ## 1.5 · Una práctica por grupo de estándares
@@ -14,15 +15,15 @@ Una prueba puede detectar una lectura que requiere revisión. Para declarar que 
 | [OMM 1131, circular oficial sobre las especificaciones de gestión de datos climáticos](https://extranet.wmo.int/edistrib_exped/grp_prs/_es/2011_2022_Archives/2014/2014_09/2014-09-08-PR-6792-OBS-WIS-DMA-CDMS_es.pdf#page=1) y [metadatos WIGOS](https://wmo.int/sites/default/files/2024-01/Klausen_Application_of_WIGOS_metadata_WHOS_Training_SAVA_2024.pdf#page=11) | Relacionaría cada observación con el identificador de la estación, el método, el instrumento vigente y su historial de control para reconstruir la decisión de calidad. |
 | [FAIR, F1, A1 y R1](https://www.go-fair.org/fair-principles/) | Publicaría la ficha de cada versión autorizada con identificador persistente, procedencia, licencia, diccionario de banderas y condiciones de acceso. |
 
-## 1.6 · Cadena propuesta para una estación meteorológica automática
+## 1.6 Cadena de control en seis etapas
 
-Conservo el original y su código de calidad. Cada control tiene tres resultados posibles. Si pasa, sigo con las demás pruebas. Si activa una bandera, guardo la evidencia y aplico la acción de su etapa. Si falta una entrada necesaria, registro `NO_EVALUABLE` y el motivo. Una prueba sin datos de apoyo queda pendiente.
+**Estación meteorológica 367.** Propongo nueve pruebas en seis etapas. Conservo cada lectura y su código de calidad. Si pasa una prueba, continúo con las demás. Si activa una bandera, guardo la evidencia y aplico la acción de la etapa. Si falta un dato necesario, registro `NO_EVALUABLE` y el motivo.
 
 | Etapa | Prueba | Umbral | Bandera |
 | --- | --- | --- | --- |
-| 1 · Malla | Contar marcas por estación y minuto | 0 filas | `SIN_FILA` |
-| 1 · Malla | Detectar marcas múltiples | Más de 1 fila por minuto | `COLISION` |
-| 1 · Disponibilidad | Interpretar el centinela de la variable | Valor = −999 en la 367 | `SIN_MEDICION` |
+| 1 · Malla y disponibilidad | Contar marcas por estación y minuto | 0 filas | `SIN_FILA` |
+| 1 · Malla y disponibilidad | Detectar marcas múltiples | Más de 1 fila por minuto | `COLISION` |
+| 1 · Malla y disponibilidad | Interpretar el centinela de la variable | Valor = −999 en la 367 | `SIN_MEDICION` |
 | 2 · Rango | Revisar humedad relativa | <0 % o >100 % | `REV_HR` |
 | 2 · Rango | Revisar precipitación incremental tras separar el centinela | <0 mm | `REV_PREC_NEG` |
 | 3 · Cambio temporal | Diferencia absoluta de medias de temperatura de dos horas contiguas, ambas con 60 valores | ≥3 °C | `REV_T_H` |

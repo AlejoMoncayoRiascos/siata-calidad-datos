@@ -28,13 +28,13 @@ Abre **Explorar el tablero** para cambiar de estación y consultar los eventos. 
 | --- | --- |
 | [1.1–1.2 · Calidad y capas](parte1/01_calidad.md) | A · [Perfil de las cuatro estaciones](resultados/perfil.csv) |
 | [1.3–1.4 · Tres indicadores y cálculo](parte1/02_indicadores.md) | B · [Pronósticos](resultados/modelos.csv) y [calibración](resultados/calibracion.csv) |
-| [1.5–1.6 · Normas y controles](parte1/03_estandares.md) | C y D · [Anomalías](docs/contraste_803.md) y [contrastes](resultados/contrastes.json) |
+| [1.5 · Normas](parte1/03_estandares.md) y [1.6 · Tabla de controles](parte1/03_estandares.md#16-cadena-de-control-en-seis-etapas) | C y D · [Anomalías](docs/contraste_803.md) y [contrastes](resultados/contrastes.json) |
 | [1.7–1.8 · Arquitectura y Git](parte1/04_arquitectura.md) | E · [Producción](docs/produccion.md) y pruebas automáticas |
 | [1.9 · Auditoría](parte1/05_auditoria.md) y [1.10–1.12 · Alertas y referentes](parte1/06_alertas.md) | F · [Boceto](tablero/boceto.md), límites y trazabilidad |
 
 ## Cómo ejecutarlo
 
-**Versión de entrega** · `v1.0.0` identifica el conjunto de código, informes y agregados. El [perfil de concordancia](src/concordancia.py) mantiene su propia versión `0.3`. Para volver a esta entrega en un clon limpio, usa `git switch --detach v1.0.0`.
+**Versión de entrega** · `v1.0.1` incorpora aclaraciones de documentación y conserva el código y los resultados de `v1.0.0`. El [perfil de concordancia](src/concordancia.py) mantiene su propia versión `0.3`. Para volver a esta entrega en un clon limpio, usa `git switch --detach v1.0.1`.
 
 Para abrir el tablero desde la raíz, ejecutar `python reproducir.py --abrir`. Para estudiar el análisis, abrir `revision.ipynb` con Jupyter o VS Code. El ejemplo de C permite cambiar el corte de nivel sin alterar los resultados publicados.
 
