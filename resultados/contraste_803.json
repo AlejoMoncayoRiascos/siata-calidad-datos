@@ -1,6 +1,6 @@
 {
-  "version": "0.2",
-  "aportada_sin_mascaras": {
+  "version": "0.3",
+  "aportada": {
     "n": 217318,
     "ambos_sin": 190712,
     "d_proveedor": 372,
@@ -13,6 +13,120 @@
     "precision": 0.8106870229007633,
     "exhaustividad": 0.06072272623313257
   },
+  "combinada": {
+    "0": {
+      "n": 217318,
+      "ambos_sin": 183686,
+      "d_proveedor": 7398,
+      "d_propia": 20551,
+      "ambos_dudan": 5683,
+      "i2": 84.52406151354236,
+      "solo_fuente": 87.92828941919215,
+      "acuerdo": 87.13912331238093,
+      "kappa": 0.2270056887551598,
+      "precision": 0.43444690772876693,
+      "exhaustividad": 0.21662727757871464
+    },
+    "-1": {
+      "n": 217318,
+      "ambos_sin": 189508,
+      "d_proveedor": 1576,
+      "d_propia": 23612,
+      "ambos_dudan": 2622,
+      "i2": 87.20308488022161,
+      "solo_fuente": 87.92828941919215,
+      "acuerdo": 88.40961172107235,
+      "kappa": 0.14380288083081744,
+      "precision": 0.6245831348261077,
+      "exhaustividad": 0.09994663413890371
+    },
+    "-2": {
+      "n": 217318,
+      "ambos_sin": 190712,
+      "d_proveedor": 372,
+      "d_propia": 24641,
+      "ambos_dudan": 1593,
+      "i2": 87.75711169806459,
+      "solo_fuente": 87.92828941919215,
+      "acuerdo": 88.49013887482859,
+      "kappa": 0.09780424448819348,
+      "precision": 0.8106870229007633,
+      "exhaustividad": 0.06072272623313257
+    },
+    "-3": {
+      "n": 217318,
+      "ambos_sin": 190963,
+      "d_proveedor": 121,
+      "d_propia": 24857,
+      "ambos_dudan": 1377,
+      "i2": 87.87261064430926,
+      "solo_fuente": 87.92828941919215,
+      "acuerdo": 88.50624430557984,
+      "kappa": 0.08740601284063286,
+      "precision": 0.9192256341789052,
+      "exhaustividad": 0.05248913623541968
+    },
+    "-4": {
+      "n": 217318,
+      "ambos_sin": 191011,
+      "d_proveedor": 73,
+      "d_propia": 24881,
+      "ambos_dudan": 1353,
+      "i2": 87.89469809219669,
+      "solo_fuente": 87.92828941919215,
+      "acuerdo": 88.51728802952356,
+      "kappa": 0.08645993086018645,
+      "precision": 0.9488078541374474,
+      "exhaustividad": 0.051574292902340474
+    },
+    "-5": {
+      "n": 217318,
+      "ambos_sin": 191011,
+      "d_proveedor": 73,
+      "d_propia": 24893,
+      "ambos_dudan": 1341,
+      "i2": 87.89469809219669,
+      "solo_fuente": 87.92828941919215,
+      "acuerdo": 88.5117661675517,
+      "kappa": 0.08571594391318713,
+      "precision": 0.9483734087694484,
+      "exhaustividad": 0.051116871235800866
+    }
+  },
+  "motivos": {
+    "RANGO": {
+      "minutos": 1212,
+      "acepta": 0,
+      "duda": 1212,
+      "codigos": {
+        "151": 1212
+      }
+    },
+    "NEGATIVO": {
+      "minutos": 564,
+      "acepta": 299,
+      "duda": 265,
+      "codigos": {
+        "1": 299,
+        "1502": 128,
+        "1504": 124,
+        "151": 13
+      }
+    },
+    "ESCALON_SECO": {
+      "minutos": 189,
+      "acepta": 73,
+      "duda": 116,
+      "codigos": {
+        "151": 81,
+        "1": 73,
+        "1502": 21,
+        "251": 12,
+        "2502": 2
+      }
+    }
+  },
+  "contexto_insuficiente": 611,
   "por_magnitud": {
     "0": {
       "n": 217318,
@@ -98,69 +212,69 @@
     "14_17": 0,
     "18_31": 0
   },
-  "regla_compuesta_sin_mad": {
-    "n": 217298,
-    "ambos_sin": 190763,
-    "d_proveedor": 306,
-    "d_propia": 25915,
-    "ambos_dudan": 314,
-    "i2": 87.78865889239661,
-    "solo_fuente": 87.92947933252952,
-    "acuerdo": 87.93316091266371,
-    "kappa": 0.017915266920883462,
-    "precision": 0.5064516129032258,
-    "exhaustividad": 0.011971481947462732
+  "alternativa_contexto_completo": {
+    "n": 216707,
+    "ambos_sin": 190138,
+    "d_proveedor": 372,
+    "d_propia": 24604,
+    "ambos_dudan": 1593,
+    "i2": 87.73966692354192,
+    "solo_fuente": 87.9113272759994,
+    "acuerdo": 88.4747608522106,
+    "kappa": 0.09791322529397171,
+    "precision": 0.8106870229007633,
+    "exhaustividad": 0.06080848952170096
   },
   "sin_base_mad_con_nivel": 1595,
   "c3_soporte_comun": {
     "regla_vs_siata": {
-      "n": 215723,
-      "ambos_sin": 189495,
-      "d_proveedor": 306,
-      "d_propia": 25614,
-      "ambos_dudan": 308,
-      "i2": 87.84181566175141,
-      "solo_fuente": 87.98366423608053,
-      "acuerdo": 87.98459135094542,
-      "kappa": 0.01775169004028089,
-      "precision": 0.501628664495114,
-      "exhaustividad": 0.011881799243885502
+      "n": 215527,
+      "ambos_sin": 189235,
+      "d_proveedor": 372,
+      "d_propia": 24332,
+      "ambos_dudan": 1588,
+      "i2": 87.80106436780542,
+      "solo_fuente": 87.97366455246906,
+      "acuerdo": 88.53786300556311,
+      "kappa": 0.09867599376035666,
+      "precision": 0.810204081632653,
+      "exhaustividad": 0.061265432098765435
     },
     "mad_vs_siata": {
-      "n": 215723,
-      "ambos_sin": 182239,
-      "d_proveedor": 7562,
+      "n": 215527,
+      "ambos_sin": 182051,
+      "d_proveedor": 7556,
       "d_propia": 18903,
-      "ambos_dudan": 7019,
-      "i2": 84.47824293190804,
-      "solo_fuente": 87.98366423608053,
-      "acuerdo": 87.73195255026121,
-      "kappa": 0.2847064568718465,
-      "precision": 0.4813798779233249,
-      "exhaustividad": 0.27077386004166343
+      "ambos_dudan": 7017,
+      "i2": 84.46783929623666,
+      "solo_fuente": 87.97366455246906,
+      "acuerdo": 87.7235798763032,
+      "kappa": 0.2846561043059976,
+      "precision": 0.4815068963151033,
+      "exhaustividad": 0.2707175925925926
     },
     "mad_vs_regla": {
-      "n": 215723,
-      "ambos_sin": 200703,
-      "d_proveedor": 14406,
-      "d_propia": 439,
-      "ambos_dudan": 175,
-      "i2": 93.03736736462965,
-      "solo_fuente": 99.71537573647687,
-      "acuerdo": 93.11848991530806,
-      "kappa": 0.01766794003864258,
-      "precision": 0.01200192030724916,
-      "exhaustividad": 0.28501628664495116
+      "n": 215527,
+      "ambos_sin": 199529,
+      "d_proveedor": 14038,
+      "d_propia": 1425,
+      "ambos_dudan": 535,
+      "i2": 92.57726410148149,
+      "solo_fuente": 99.09060117757868,
+      "acuerdo": 92.82549286168322,
+      "kappa": 0.049480529906965054,
+      "precision": 0.0367117271666781,
+      "exhaustividad": 0.2729591836734694
     }
   },
   "patrones_siata_regla_mad": {
-    "000": 181956,
-    "001": 7539,
-    "010": 283,
-    "011": 23,
-    "100": 18747,
-    "101": 6867,
-    "110": 156,
-    "111": 152
+    "000": 181769,
+    "001": 7466,
+    "010": 282,
+    "011": 90,
+    "100": 17760,
+    "101": 6572,
+    "110": 1143,
+    "111": 445
   }
 }

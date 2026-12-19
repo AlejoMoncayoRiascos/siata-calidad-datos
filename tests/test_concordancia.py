@@ -2,6 +2,7 @@ import unittest
 import pandas as pd
 import numpy as np
 from src.concordancia import metricas, cruce, etiquetas, mad_previo, estado
+from src.nivel import condiciones
 from src.indicadores import prueba_minuto, APORTADA, resumen
 
 
@@ -46,8 +47,8 @@ class Concordancia(unittest.TestCase):
         self.assertEqual((x['n'],x['sin_par'],x['presentes'],x['base_i3']),(1,1,2,1))
 
     def test_umbral(self):
-        d=pd.DataFrame({'nivel':[-2.1,-2.,0.]})
-        self.assertEqual(prueba_minuto(803,'nivel',d).tolist(),[True,False,False])
+        d=pd.DataFrame({'nivel':[-2.1,-2.,0.]},index=pd.date_range('2026-01-01',periods=3,freq='min'))
+        self.assertEqual(prueba_minuto(803,'nivel',d,condiciones(d.nivel,d.nivel*0)).tolist(),[True,False,False])
         self.assertEqual([estado(v,'I2') for v in (98,90,89,None)],
                          ['aceptable','alerta','crítico','sin base'])
 

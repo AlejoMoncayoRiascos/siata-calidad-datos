@@ -3,19 +3,21 @@ import json
 from pathlib import Path
 import pandas as pd
 import numpy as np
-from reglas import INDICE, REDES, leer, solar, racha, salto, SALTO_CM
+from reglas import INDICE, REDES, leer, solar, racha
+from .nivel import condiciones, motivo, NIVEL_CM
 from .concordancia import VERSION, cruce, etiquetas, estado, metricas, mad_previo, dividir
 
 DESTINO=Path('resultados')
-NIVEL_CM=-2
 # Aportación del candidato. Se audita por separado y jamás se usa para entrenar o fijar reglas.
 APORTADA=(190712,372,24641,1593)
 
 
-def prueba_minuto(c,v,d):
+def prueba_minuto(c,v,d,control=None):
     x=d[v]
     if c==803:
-        return x.lt(NIVEL_CM)
+        if control is None:
+            raise ValueError("Falta el control de nivel con p1")
+        return control[["rango","escalon","negativo"]].any(axis=1)
     if c==6004:
         return solar(d.index,x)[1]
     if v in ('p1','p2','p'):
@@ -33,10 +35,10 @@ def prueba_minuto(c,v,d):
     raise ValueError(v)
 
 
-def minutos(c,v,d):
+def minutos(c,v,d,control=None):
     obj,tiempo=etiquetas(c,v,d.calidad)
     disponible=d[v].notna() & np.isfinite(d[v])
-    propia=prueba_minuto(c,v,d).astype('boolean').where(disponible)
+    propia=prueba_minuto(c,v,d,control).astype('boolean').where(disponible)
     if v in ('vv','vv_max'):
         propia=propia.where(d.vv.notna() & d.vv_max.notna())
     m=pd.DataFrame({'presente':disponible, 'siata':obj.where(disponible),
@@ -63,18 +65,27 @@ def resumen(m):
                 tiempo_real=tr,base_i3=leibles,i3=p,estado_i3=estado(p,'I3'))
 
 
-def diagnostico(n,m):
+def diagnostico(n,m,control):
     h=n.nivel
     proveedor=m.siata
     regla=m.propia
-    casos=(regla & ~proveedor).fillna(False)
+    casos=(control.negativo & ~proveedor).fillna(False)
     marzo=casos.loc['2026-03']
     franjas=[('01','13'),('14','17'),('18','31')]
     periodo={f'{a}_{b}':int(marzo.loc[f'2026-03-{a}':f'2026-03-{b}'].sum()) for a,b in franjas}
     umbrales={str(k):cruce(proveedor,h.lt(k).where(h.notna())) for k in [0,-1,-2,-3,-4,-5]}
-    # Los primeros minutos o un hueco impiden evaluar el salto. No se les imputa un resultado.
-    cambio=salto(h)
-    r1=regla | cambio.gt(SALTO_CM).astype('boolean').where(cambio.notna())
+    # La matriz principal pregunta si alguna regla se activó. La alternativa
+    # estricta excluye los minutos que no permiten evaluar el escalón.
+    combinada={str(k):cruce(proveedor,control.rango | control.escalon | h.lt(k))
+               for k in [0,-1,-2,-3,-4,-5]}
+    r1=regla.mask(control.sin_contexto)
+    desglose={}
+    motivos=motivo(control)
+    for nombre in ['RANGO','NEGATIVO','ESCALON_SECO']:
+        elegidos=motivos.eq(nombre)
+        desglose[nombre]=dict(minutos=int(elegidos.sum()),
+          acepta=int((elegidos & ~proveedor).sum()),duda=int((elegidos & proveedor).sum()),
+          codigos={str(int(k)):int(v) for k,v in n.calidad[elegidos].value_counts().items()})
     z=mad_previo(h)
     mad=z.abs().gt(3.5).astype('boolean').where(z.notna())
     ok=proveedor.notna() & r1.notna() & mad.notna()
@@ -83,9 +94,10 @@ def diagnostico(n,m):
     casos_cruce={}
     for clave,grupo in pd.DataFrame({'SIATA':f,'regla':p,'MAD':t}).groupby(['SIATA','regla','MAD']):
         casos_cruce[''.join(str(int(b)) for b in clave)]=len(grupo)
-    return {'version':VERSION,'aportada_sin_mascaras':metricas(*APORTADA),
+    return {'version':VERSION,'aportada':metricas(*APORTADA),'combinada':combinada,'motivos':desglose,
+        'contexto_insuficiente':int(control.sin_contexto.sum()),
         'por_magnitud':umbrales,'marzo_2026':periodo,
-        'regla_compuesta_sin_mad':cruce(proveedor,r1),
+        'alternativa_contexto_completo':cruce(proveedor,r1),
         'sin_base_mad_con_nivel':int((z.isna() & h.notna()).sum()),
         'c3_soporte_comun':c3, 'patrones_siata_regla_mad':casos_cruce}
 
@@ -93,14 +105,16 @@ def diagnostico(n,m):
 def ejecutar():
     DESTINO.mkdir(exist_ok=True)
     filas=[]
+    p1=leer(35).reindex(INDICE).p1
     for c in REDES:
         d=leer(c)
         if c!=6004:
             d=d.reindex(INDICE)
         for v in d.columns.drop('calidad'):
-            m=minutos(c,v,d)
+            control=condiciones(d.nivel,p1) if c==803 else None
+            m=minutos(c,v,d,control)
             if c==803:
-                info=diagnostico(d,m)
+                info=diagnostico(d,m,control)
                 (DESTINO/'contraste_803.json').write_text(json.dumps(info,ensure_ascii=False,
                     indent=2,allow_nan=False)+'\n',encoding='utf8')
             for fecha,g in [('Periodo',m),*m.groupby(m.index.to_period('M'))]:
