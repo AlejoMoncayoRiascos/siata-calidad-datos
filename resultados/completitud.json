@@ -1,0 +1,77 @@
+{
+  "35": {
+    "sha256": "423eddaa1be63ba3bfa6c5c557c39d6c38cd5f13c39960bbe40cbf247db16c5d",
+    "p1": {
+      "esperados": 217440,
+      "filas": 217440,
+      "intervalos_con_fila": 217440,
+      "filas_extra": 0,
+      "marcas_fuera_de_inicio": 0,
+      "filas_centinela": 7,
+      "filas_cero": 215212,
+      "intervalos_sin_fila": 0,
+      "intervalos_con_fila_sin_valor": 7,
+      "intervalos_con_valor": 217433,
+      "porcentaje": 99.99678072111847,
+      "suma_incluyendo_centinelas": "-6144.894",
+      "suma_sin_centinelas": "848.106"
+    },
+    "p1_2026-01-08_11": {
+      "esperados": 60,
+      "filas": 60,
+      "intervalos_con_fila": 60,
+      "filas_extra": 0,
+      "marcas_fuera_de_inicio": 0,
+      "filas_centinela": 3,
+      "filas_cero": 57,
+      "intervalos_sin_fila": 0,
+      "intervalos_con_fila_sin_valor": 3,
+      "intervalos_con_valor": 57,
+      "porcentaje": 95.0
+    },
+    "p2": {
+      "esperados": 217440,
+      "filas": 217440,
+      "intervalos_con_fila": 217440,
+      "filas_extra": 0,
+      "marcas_fuera_de_inicio": 0,
+      "filas_centinela": 7,
+      "filas_cero": 215192,
+      "intervalos_sin_fila": 0,
+      "intervalos_con_fila_sin_valor": 7,
+      "intervalos_con_valor": 217433,
+      "porcentaje": 99.99678072111847,
+      "suma_incluyendo_centinelas": "-6134.734",
+      "suma_sin_centinelas": "858.266"
+    },
+    "p2_2026-01-08_11": {
+      "esperados": 60,
+      "filas": 60,
+      "intervalos_con_fila": 60,
+      "filas_extra": 0,
+      "marcas_fuera_de_inicio": 0,
+      "filas_centinela": 3,
+      "filas_cero": 57,
+      "intervalos_sin_fila": 0,
+      "intervalos_con_fila_sin_valor": 3,
+      "intervalos_con_valor": 57,
+      "porcentaje": 95.0
+    }
+  },
+  "6004": {
+    "sha256": "f5ca2bdc648573c5e314f18e36c0bc20b14c2f830f6593d2145e9fcccd0b1c46",
+    "radiacion": {
+      "esperados": 217440,
+      "filas": 214824,
+      "intervalos_con_fila": 214823,
+      "filas_extra": 1,
+      "marcas_fuera_de_inicio": 15,
+      "filas_centinela": 0,
+      "filas_cero": 109189,
+      "intervalos_sin_fila": 2617,
+      "intervalos_con_fila_sin_valor": 0,
+      "intervalos_con_valor": 214823,
+      "porcentaje": 98.79644959529065
+    }
+  }
+}

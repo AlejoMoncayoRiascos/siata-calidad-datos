@@ -1,0 +1,277 @@
+{
+  "version": "0.1",
+  "resumen": {
+    "validos_numericos": 217318,
+    "negativos": 11680,
+    "p05_negativos": -2.0,
+    "modas_redondeadas": {
+      "-0.1": 1601,
+      "-0.2": 1364,
+      "-0.3": 1155
+    },
+    "porcentaje_negativo_por_hora": {
+      "0": 10.619,
+      "1": 12.152,
+      "2": 11.766,
+      "3": 11.358,
+      "4": 10.011,
+      "5": 7.848,
+      "6": 8.113,
+      "7": 7.329,
+      "8": 4.194,
+      "9": 2.462,
+      "10": 1.004,
+      "11": 0.807,
+      "12": 0.155,
+      "13": 0.299,
+      "14": 0.342,
+      "15": 0.596,
+      "16": 0.751,
+      "17": 1.921,
+      "18": 3.302,
+      "19": 5.1,
+      "20": 5.044,
+      "21": 6.755,
+      "22": 7.892,
+      "23": 9.117
+    },
+    "cambio_media_si_recorto_cm": 0.039415,
+    "rachas_negativas": 2900,
+    "max_min": 217,
+    "mas_6h": 0,
+    "nota": {
+      "1": 7026,
+      "1504": 2863,
+      "1502": 1190,
+      "151": 37
+    },
+    "revision": {
+      "1": 299,
+      "1502": 128,
+      "1504": 124,
+      "151": 13
+    }
+  },
+  "mensual": {
+    "2025-12": {
+      "observados": 44611,
+      "negativos": 2988,
+      "menores_de_menos2": 124,
+      "codigos": {
+        "1504": 2987,
+        "151": 1
+      },
+      "cerca_menos_01": {
+        "1504": 453
+      }
+    },
+    "2026-01": {
+      "observados": 44625,
+      "negativos": 2570,
+      "menores_de_menos2": 59,
+      "codigos": {
+        "1": 2241,
+        "1502": 326,
+        "151": 3
+      },
+      "cerca_menos_01": {
+        "1": 379,
+        "1502": 33
+      }
+    },
+    "2026-02": {
+      "observados": 40315,
+      "negativos": 3159,
+      "menores_de_menos2": 5,
+      "codigos": {
+        "1": 2930,
+        "1502": 227,
+        "151": 2
+      },
+      "cerca_menos_01": {
+        "1": 497,
+        "1502": 24,
+        "151": 2
+      }
+    },
+    "2026-03": {
+      "observados": 44577,
+      "negativos": 745,
+      "menores_de_menos2": 170,
+      "codigos": {
+        "1": 573,
+        "1502": 133,
+        "151": 39
+      },
+      "cerca_menos_01": {
+        "1": 43,
+        "1502": 15,
+        "151": 1
+      }
+    },
+    "2026-04": {
+      "observados": 43190,
+      "negativos": 2218,
+      "menores_de_menos2": 206,
+      "codigos": {
+        "1": 1581,
+        "1502": 632,
+        "151": 5
+      },
+      "cerca_menos_01": {
+        "1": 123,
+        "1502": 31
+      }
+    }
+  },
+  "sensibilidad": {
+    "1": {
+      "dentro": 8883,
+      "porcentaje": 76.053,
+      "fuera": 2797,
+      "episodios_fuera": 752
+    },
+    "2": {
+      "dentro": 11116,
+      "porcentaje": 95.171,
+      "fuera": 564,
+      "episodios_fuera": 159
+    },
+    "3": {
+      "dentro": 11583,
+      "porcentaje": 99.17,
+      "fuera": 97,
+      "episodios_fuera": 29
+    }
+  },
+  "lluvia": {
+    "p1_incluye_t": {
+      "positiva": 1105,
+      "cero": 10566,
+      "sin_base": 9
+    },
+    "p1_previa": {
+      "positiva": 1108,
+      "cero": 10563,
+      "sin_base": 9
+    },
+    "p1_previa_q1": {
+      "positiva": 817,
+      "cero": 10304,
+      "sin_base": 559
+    },
+    "p1_incluye_t_algun_positivo": 1107,
+    "I1_previa_q1": {
+      "positiva": 981,
+      "cero": 10304,
+      "sin_base": 395
+    }
+  },
+  "dias": {
+    "secos_completos": 54,
+    "mediana_negativa": 0,
+    "pares_dias_negativos": 0
+  },
+  "ciclos": {
+    "p1_60": {
+      "pares_00_14": 4,
+      "delta_14_00": 2.3179,
+      "rho_centrado_no_solitarios": 0.6224,
+      "rho_niveles_soporte_24h": 0.6188,
+      "horas": 348,
+      "dias": 85,
+      "dias_una_hora": 21,
+      "max_h": 14,
+      "min_h": 0,
+      "amplitud_cm": 3.7357,
+      "min_horas_por_franja": 8,
+      "max_horas_por_franja": 20,
+      "rho": 0.5564,
+      "rho_centrado_dia": 0.6237,
+      "pares_1h": 172,
+      "rho_dif_1h": 0.3667,
+      "pares_24h": 43,
+      "rho_dif_24h": -0.1166
+    },
+    "p1_p2_60": {
+      "pares_00_14": 3,
+      "delta_14_00": 2.5383,
+      "rho_centrado_no_solitarios": 0.5913,
+      "rho_niveles_soporte_24h": 0.6209,
+      "horas": 314,
+      "dias": 78,
+      "dias_una_hora": 16,
+      "max_h": 14,
+      "min_h": 0,
+      "amplitud_cm": 3.8629,
+      "min_horas_por_franja": 8,
+      "max_horas_por_franja": 19,
+      "rho": 0.5433,
+      "rho_centrado_dia": 0.5919,
+      "pares_1h": 153,
+      "rho_dif_1h": 0.3216,
+      "pares_24h": 42,
+      "rho_dif_24h": -0.1006
+    },
+    "p1_q1_60": {
+      "pares_00_14": 3,
+      "delta_14_00": 2.5383,
+      "rho_centrado_no_solitarios": 0.6219,
+      "rho_niveles_soporte_24h": 0.6211,
+      "horas": 305,
+      "dias": 77,
+      "dias_una_hora": 16,
+      "max_h": 14,
+      "min_h": 0,
+      "amplitud_cm": 3.8629,
+      "min_horas_por_franja": 8,
+      "max_horas_por_franja": 19,
+      "rho": 0.5444,
+      "rho_centrado_dia": 0.6233,
+      "pares_1h": 148,
+      "rho_dif_1h": 0.3278,
+      "pares_24h": 39,
+      "rho_dif_24h": -0.0917
+    },
+    "p1_30": {
+      "pares_00_14": 41,
+      "delta_14_00": 3.0518,
+      "rho_centrado_no_solitarios": 0.5706,
+      "rho_niveles_soporte_24h": 0.4755,
+      "horas": 1254,
+      "dias": 94,
+      "dias_una_hora": 5,
+      "max_h": 14,
+      "min_h": 5,
+      "amplitud_cm": 3.3569,
+      "min_horas_por_franja": 45,
+      "max_horas_por_franja": 58,
+      "rho": 0.5401,
+      "rho_centrado_dia": 0.5712,
+      "pares_1h": 1185,
+      "rho_dif_1h": 0.3501,
+      "pares_24h": 594,
+      "rho_dif_24h": 0.231
+    },
+    "p1_sin_filtro_60": {
+      "pares_00_14": 46,
+      "delta_14_00": 3.0433,
+      "rho_centrado_no_solitarios": 0.4907,
+      "rho_niveles_soporte_24h": 0.4621,
+      "horas": 1359,
+      "dias": 96,
+      "dias_una_hora": 5,
+      "max_h": 10,
+      "min_h": 17,
+      "amplitud_cm": 11.8471,
+      "min_horas_por_franja": 52,
+      "max_horas_por_franja": 60,
+      "rho": 0.4955,
+      "rho_centrado_dia": 0.4913,
+      "pares_1h": 1309,
+      "rho_dif_1h": 0.2956,
+      "pares_24h": 706,
+      "rho_dif_24h": 0.2593
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "version": "0.1",
+  "huellas": {
+    "35": "423eddaa1be63ba3bfa6c5c557c39d6c38cd5f13c39960bbe40cbf247db16c5d",
+    "367": "be842695ed19b2c3a95f76ad85b9e712ee423b9a43bb67d8c4a4d6fde535e0f5",
+    "803": "2599ff306a223aecd5c28e86614c6fec0d780a665d77c7483c861c0eb6f32ef3",
+    "6004": "f5ca2bdc648573c5e314f18e36c0bc20b14c2f830f6593d2145e9fcccd0b1c46"
+  },
+  "malla": {
+    "35": {
+      "filas": 217440,
+      "ausentes": 0,
+      "minutos_multiples": 0,
+      "fuera_de_segundo_cero": 0
+    },
+    "803": {
+      "filas": 217318,
+      "ausentes": 122,
+      "minutos_multiples": 0,
+      "fuera_de_segundo_cero": 0
+    },
+    "367": {
+      "filas": 217397,
+      "ausentes": 43,
+      "minutos_multiples": 0,
+      "fuera_de_segundo_cero": 0
+    },
+    "6004": {
+      "filas": 214824,
+      "ausentes": 2617,
+      "minutos_multiples": 1,
+      "fuera_de_segundo_cero": 15
+    }
+  },
+  "faltantes_35": {
+    "ambos": 7,
+    "sin_fila_367": 7
+  },
+  "lluvia": {
+    "35_p1": {
+      "bloques": 21744,
+      "completos": 21738,
+      "max_mm": 14.986,
+      "REV_P10": 0,
+      "REV_PREC_NEG": 0
+    },
+    "35_p2": {
+      "bloques": 21744,
+      "completos": 21738,
+      "max_mm": 15.494,
+      "REV_P10": 0,
+      "REV_PREC_NEG": 0
+    },
+    "367_p": {
+      "bloques": 21744,
+      "completos": 21721,
+      "max_mm": 3.32,
+      "REV_P10": 0,
+      "REV_PREC_NEG": 0
+    }
+  },
+  "367": {
+    "viento_evaluable": 217397,
+    "REV_VIENTO": 0,
+    "REV_HR": 0,
+    "hr_evaluable": 217397,
+    "REV_T_FIJA": 0,
+    "media": {
+      "pares": 3593,
+      "REV_T_H": 66,
+      "igual_3": 0,
+      "max_delta": 8.6225
+    },
+    "inicio": {
+      "pares": 3593,
+      "REV_T_H": 82,
+      "igual_3": 1,
+      "max_delta": 7.9
+    },
+    "comparacion": {
+      "evaluables": 3593,
+      "ambas": 22,
+      "solo_media": 44,
+      "solo_inicio": 60,
+      "ninguna": 3467
+    }
+  },
+  "803": {
+    "nivel_evaluable": 217318,
+    "REV_NIVEL_NEG": 11680,
+    "negativos_codigo1": 7325,
+    "pares": 217297,
+    "REV_SALTO": 57,
+    "saltos_codigo1": 7
+  },
+  "6004": {
+    "evaluables": 214824,
+    "REV_FIS": 0,
+    "REV_RARA": 3,
+    "codigo1583": 754,
+    "interseccion": 3,
+    "raras_s0_1361": 5
+  }
+}
