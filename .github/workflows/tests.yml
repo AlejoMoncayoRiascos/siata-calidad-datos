@@ -1,0 +1,36 @@
+name: Pruebas de calidad
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Instalar dependencias y validar el entorno
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Comprobar la exclusión de los archivos de entrada
+        run: |
+          test -z "$(git ls-files -- 'data/raw/*' 'data/portal/*' '*Estacion_*.csv')"
+      - name: Ejecutar las pruebas sin datos privados
+        run: python -m unittest -v
+      - name: Ejecutar el cuaderno con los agregados públicos
+        run: jupyter nbconvert --execute --to notebook --output-dir="$RUNNER_TEMP" --ExecutePreprocessor.timeout=180 revision.ipynb

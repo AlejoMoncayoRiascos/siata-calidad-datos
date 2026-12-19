@@ -58,3 +58,7 @@ Solicité revisar la atribución por herramienta y la prueba de reproducibilidad
 La revisión también propuso aclarar la peor hora, los rótulos del eje y el pico de viento. Codex programó los tres cambios y un detalle de ausencias por mes y hora. Contrastó el cálculo del pico con el del canal de viento máximo. Para comparar radiación y temperatura ensayó dos interpretaciones del reloj de la 367. La correlación observada no permite decidir cuál es la correcta.
 
 Para facilitar una revisión independiente, pedí una comprobación que pudiera ejecutar desde mi equipo. Codex añadió la opción `--verificar` y la probó con los cuatro originales, con y sin los cortes públicos archivados. También preparó una ayuda para ejecutar el comando en una copia local y guardar el resultado en privado. El registro técnico identifica la versión y la salida del programa. La interpretación y la sustentación me corresponden.
+
+## Revisión solicitada tras el envío del enlace
+
+Pedí hacer visibles los resultados del cuaderno y automatizar las pruebas. Codex añadió las dependencias y separó la comprobación con originales de las pruebas con casos pequeños. En el entorno del asistente el núcleo externo de Jupyter no pudo iniciar la comunicación local. Codex ejecutó el cuaderno con IPython en el mismo proceso mediante Ploomber Engine y conservó las salidas. El recorrido ordinario usa Jupyter y los agregados versionados. Mi ejecución personal en Windows sigue correspondiendo a ba5a904.

@@ -34,6 +34,8 @@ Abre **Explorar el tablero** para cambiar de estación y consultar los eventos. 
 
 Para abrir el tablero desde la raíz, ejecutar `python reproducir.py --abrir`. Para estudiar el análisis, abrir `revision.ipynb` con Jupyter o VS Code. El ejemplo de C permite cambiar el corte de nivel sin alterar los resultados publicados.
 
+Para volver a ejecutar el cuaderno con las tablas publicadas, instala las dependencias y usa `jupyter nbconvert --to notebook --execute --inplace revision.ipynb`. El interruptor `REGENERAR` empieza apagado. Así se pueden consultar las salidas y reproducir el recorrido sin tener acceso a los CSV privados.
+
 Para regenerar todo, usar Python 3.12 o 3.13, instalar `python -m pip install -r requirements.txt` y guardar sin modificar los cuatro originales en `data/raw/`. Mantener el nombre entregado por el evaluador.
 
 - `Estacion_meteorologica_367_2025-12-01_2026-04-30.csv`

@@ -4,3 +4,7 @@ scipy==1.17.0
 statsmodels==0.14.6
 scikit-learn==1.8.0
 threadpoolctl==3.6.0
+matplotlib==3.10.8
+jupyter==1.1.1
+nbconvert==7.16.6
+ipykernel==6.30.1
