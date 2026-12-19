@@ -90,14 +90,29 @@ Cambio rápido significa que el último cambio absoluto ya conocido supera el pe
 
 **La trampa de pronosticar cero.** En 673 horas la banda se reduce a un punto. Solo incluye 2 de 64 horas con lluvia observada. Esta partición retrospectiva describe fallos, sin usarla para escoger modelos, por el sesgo de condicionar al resultado que explican [Lerch et al. (2017)](https://doi.org/10.1214/16-STS588). Para ocurrencia, Brier promedia el cuadrado de la diferencia entre la probabilidad estimada y el indicador de lluvia en **todas** las horas. El modelo de dos partes obtiene 0,0628 frente a 0,0810 de la frecuencia histórica de entrenamiento. Su RMSE es 2,128 mm y su MAE 0,368 mm.
 
+**Dos grupos de 64 horas.** Para p1, lluvia significa un acumulado horario mayor que cero. El [cruce del cuaderno, B5–B6](../revision.ipynb) usa la [serie horaria](../resultados/series.csv) y calcula el rezago antes de filtrar abril. Solo 31 horas pertenecen a ambos grupos.
+
+| Hora anterior | Hora evaluada | Horas | Dentro de la banda | Fuera |
+| --- | --- | ---: | ---: | ---: |
+| Seca | Seca | 623 | 623 | 0 |
+| Seca | Con lluvia | 33 | 0 | 33 |
+| Con lluvia | Seca | 33 | 33 | 0 |
+| Con lluvia | Con lluvia | 31 | 2 | 29 |
+
+En las 64 horas **con lluvia observada**, 62 mediciones superan el límite superior (96,9 %). En las 64 **posteriores a lluvia**, el 54,7 % cubierto incluye 33 horas que ya eran secas y solo dos que seguían húmedas. Se evaluó la misma banda en grupos distintos. La intermitencia ayuda a explicar el resultado. Este cruce por sí solo no demuestra un cambio de régimen ni una mejora por recalibración.
+
+Una [tabla de contingencia de avisos](https://confluence.ecmwf.int/spaces/FUG/pages/673551834/Section%2B12.A%2BStatistical%2BConcepts%2B-%2BDeterministic%2BData) exige declarar cuándo se pronostica el evento y cómo se confirma. Como ejercicio, si se predice lluvia solo cuando el pronóstico puntual supera 0 mm, la referencia de cero omite 64 de 64 horas lluviosas. Se desconoce cuántas tormentas o alertas reales hubo.
+
 ### B6 · Recomendación de operación
 
 | Objetivo | Decisión para un piloto supervisado | Cuándo suspender o contrastar |
 | --- | --- | --- |
 | Nivel | Mantener persistencia como referencia de bajo costo. Probar árboles en paralelo por la pequeña mejora puntual y peor IS90. | Tras un cambio rápido, revisar señal por minuto y consultar la mira. No usar la banda para decidir evacuaciones. |
-| Lluvia | Usar dos partes para estudiar ocurrencia y cantidad. El cero queda como control del MAE. | Validar por tormenta independiente y coste de omisiones antes de decidir umbrales. Un chubasco sin antecedente puede escapar. |
+| Lluvia | Conservar el cero como referencia de MAE. Descartar su valor y su banda como disparadores de avisos. Evaluar en paralelo el modelo de dos partes ya ajustado. | Las 33 transiciones de hora seca a lluviosa quedaron fuera de la banda del cero. Contrastar por episodio, anticipación y coste de las omisiones. |
 | Temperatura | Probar árboles con respaldo de persistencia cuando falte el dato de ayer y sí esté la última hora. | Revisar cobertura tras cambios rápidos y ante cambios de sensor. |
 | Radiación | Probar árboles de día. Recalibrar noche y transiciones con posición solar. | Sin evidencia de nubosidad local, contrastar cambios abruptos. No anunciar cobertura uniforme. |
+
+**Ensayo pendiente para lluvia.** Compararía el percentil móvil actual con una calibración separada por lluvia en la hora anterior, disponible solo si se recibió a tiempo. Exigiría suficientes casos previos por grupo y evaluaría en un periodo nuevo la cobertura, el ancho y la puntuación de intervalo. El 54,7 % es un diagnóstico de la referencia actual. Queda por probar la calibración estratificada. Para la corroboración operativa, véase [1.10](../parte1/06_alertas.md).
 
 Si falta la última hora, suspender el pronóstico operativo propuesto. Antes de desplegar, reproducir con tiempos reales de recepción, evaluar otro periodo y comparar por régimen el error, la cobertura y el costo de fallar. Los resultados corresponden a la señal observada, sin adjudicación física independiente.
 

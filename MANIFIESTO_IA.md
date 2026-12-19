@@ -23,6 +23,10 @@ Pedí apoyo para interpretar el enunciado, contrastar mis hipótesis con literat
 | Propuse tratar a SIATA y a las reglas como dos evaluadores imperfectos. Aporté el cruce, el script de objeciones y el listado de contraste. | La tabla sumaba 217 318 minutos. La magnitud sola daba 564 objeciones. El asistente reconstruyó las tres reglas para explicar las 1 965 y contrastó el listado privado. El acuerdo no demuestra exactitud física. |
 | Quise conectar los lotes y los eventos con mi experiencia en Power BI. | Codex propuso continuidad local con histórico en Azure y tablas de consumo. El HTML es la entrega funcional. No se desplegó Azure ni se probó un archivo PBIX. |
 
+## Una decisión sobre lluvia que cambió al contrastar los datos
+
+Propuse descartar el pronóstico de cero y su banda como disparadores de una alerta en la 35, contrastar varias fuentes y separar ocurrencia e intensidad. Al principio interpreté las 62 horas fuera de la banda como falsos negativos y el 54,7 % como una mejora. Codex cruzó la lluvia de cada hora con la anterior en el [cuaderno](revision.ipynb). De las 35 horas cubiertas tras lluvia, 33 ya eran secas. El [análisis](docs/analisis.md) distingue cobertura de detección y propone corroborar en paralelo, sin exigir que todos los sensores coincidan. La calibración por condición previa queda como hipótesis para otro periodo.
+
 ## Qué comprobé personalmente
 
 Abrí el HTML, probé la interacción, observé que GitHub mostraba el código al entrar al archivo y activé GitHub Pages. Pedí validar el enlace público. La revisión externa de la versión 97448b9 describió un clon limpio y 61 pruebas. Codex repitió el cálculo y el contraste de salidas en su entorno. Mi comprobación directa se limita al tablero y a la activación de Pages. No atribuyo a mi equipo las ejecuciones de terceros.
