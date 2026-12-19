@@ -1,27 +1,22 @@
-# F1 · Boceto de la vista de salud
+# F1 · Boceto del tablero para el turno de calidad
 
-**Audiencia.** Responsable de calidad de red que organiza el turno de revisión. Debe identificar qué variable revisar, distinguir ausencia de objeción y retraso, y consultar la evidencia detrás del color.
+**Audiencia.** Quien recibe el turno debe decidir qué estación y qué variable revisar, localizar la hora y distinguir una interrupción, una objeción y una entrega tardía. El equipo de análisis necesita comprobar si una relación persiste al controlar el reloj.
 
-| Franja | Izquierda | Derecha |
-| --- | --- | --- |
-| Cabecera | Salud de la red y alcance | Mes o periodo completo |
-| Selección | Estación y variable | Horas disponibles y minutos comparables |
-| Indicadores | I1, I2 e I3 con estado en texto y valor | Denominadores y detalle de horas críticas |
-| Investigación | Cruce de las dos decisiones por minuto | Evolución mensual de I2 y κ |
-| Pie | Método, umbrales, límites y relojes | Fuente y versión |
+![Boceto de seis bloques. Selección, salud y umbrales, serie y pronóstico, revisión priorizada, relaciones y ayuda](boceto.png)
 
-En móvil se apilan los paneles en ese orden. Las barras parten de cero y el texto permite interpretar estados sin depender del color. Este esquema corresponde al primer diseño de salud. La ampliación se planteó antes de incorporar las demás vistas.
+## Qué debería resolver cada bloque
 
-## Ampliación prevista
+1. **Selección.** ¿De qué estación, variable y mes estoy hablando?
+2. **Salud.** ¿Cuánto llegó, qué proporción supera los controles y cuánto llegó en tiempo real según el proveedor? Mostrar el límite junto al valor. Una mala hora debe ser visible incluso si el mes parece completo.
+3. **Serie.** ¿Cuándo faltaron observaciones y dónde dejó de cubrir la banda? Conservar unidades, reloj y escala. Las fechas filtran esta serie y las horas para revisar.
+4. **Revisión.** ¿Qué reviso primero y por qué? Mostrar severidad, regla, evidencia e hipótesis. Reservar una categoría para lo que todavía no se puede atribuir.
+5. **Relaciones.** ¿Cuánto comparten dos variables por la hora del día? ¿Qué ocurre si desplazo una serie respecto a otra? Las comparaciones tienen su propia cobertura de cinco meses.
+6. **Ayuda.** ¿Qué significan las banderas y cuáles son los límites del análisis?
 
-- F3. Cuatro botones de estación, selector de variable y fechas. Serie horaria con marcas de calidad y pronóstico retrospectivo para abril.
-- F4. Debajo de la serie, revisar horas por motivo y gravedad. Una hora puede contener varias señales.
-- F5. En una vista independiente, comparar lluvia y nivel por desfase antes y después de quitar el ciclo diario.
-- F6 y F7. Ayuda sobre unidades y límites junto a los controles. Un HTML autónomo y una descarga de datos horarios.
+En móvil se apilan los bloques. El texto y las formas deben seguir comunicando los estados sin depender del color.
 
+## Evolución del boceto
 
-## Qué cambió al implementarlo
+El [esquema inicial](https://github.com/AlejoMoncayoRiascos/siata-calidad-datos/blob/37e2a4b7b30b6217203f2f9efa63fea98818bdff/tablero/boceto.md) organizaba la vista de salud en una tabla de franjas. El prototipo incorporó la serie y el desempeño de las bandas en lugar de una curva mensual de κ. La imagen de arriba es el diseño de la revisión del 19 de diciembre, preparado antes de implementar la priorización, los cortes visibles y la matriz de correlaciones. Las capturas del [resumen ejecutivo](../README.md) muestran la aplicación funcionando.
 
-El [tablero publicado](https://alejomoncayoriascos.github.io/siata-calidad-datos/tablero/salud.html) abre en abril para que se vean los pronósticos. El cruce de objeciones se consulta en el detalle de indicadores. En lugar de una curva de κ se priorizó el desempeño de la banda por condición y la investigación de señales por hora. Con más tiempo se enlazarían episodios multihorarios con la bitácora de campo y el seguimiento de la recepción.
-
-I1 separa la disponibilidad del periodo del estado de la peor hora. El detalle muestra minutos ausentes por mes y hora. En ventanas cortas el eje incluye la hora. La serie de viento permite distinguir media horaria, pico del promedio de un minuto y máximo del canal vv_max.
+[Explorar el tablero](https://alejomoncayoriascos.github.io/siata-calidad-datos/tablero/salud.html)
