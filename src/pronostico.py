@@ -86,6 +86,35 @@ def ajustar(y, variable):
     return sal, prob
 
 
+def ets_ann(y):
+    """ETS(A,N,N). Un nivel, sin tendencia ni estacionalidad, con error aditivo.
+
+    Para cada alfa, la primera observación inicializa el estado. El pronóstico
+    de t es el estado previo a observar y[t]. Un hueco deja intacto el estado
+    y suspende la emisión inmediata. Se vuelve a estimar alfa cada mes.
+    """
+    candidatos = (.05, .10, .20, .40, .60, .80, .95, .99)
+    # adjust=False aplica nivel[t] = nivel[t-1] + alfa * error[t].
+    # ignore_na=True omite la actualización cuando falta y[t].
+    pred = pd.DataFrame({
+        a: y.ewm(alpha=a, adjust=False, ignore_na=True).mean().shift(1)
+        for a in candidatos
+    }).where(y.shift(1).notna(), axis=0)
+    salida = pd.Series(np.nan, index=y.index, name="ets_ann")
+    parametros = {}
+    for mes in MESES:
+        pasado = y.index < pd.Timestamp(mes)
+        error = pred.loc[pasado].sub(y.loc[pasado], axis=0)
+        mse = error.pow(2).mean().dropna()
+        if mse.empty:
+            continue
+        alfa = mse.idxmin()
+        parametros[mes] = float(alfa)
+        ahora = y.index.to_period("M") == mes
+        salida.loc[ahora] = pred.loc[ahora, alfa]
+    return salida, parametros
+
+
 def banda(y, pred, variable):
     # Conservar 28 días calendario aun cuando se estima por franja solar.
     errores = (y - pred).abs().shift(1)
@@ -140,6 +169,7 @@ def evaluar(y, variable):
     """El modelo se selecciona en febrero. Abril evalúa, sin volver a escoger."""
     ajustados, prob = ajustar(y, variable)
     modelos = referencias(y, variable).join(ajustados)
+    modelos["ets_ann"], alfas = ets_ann(y)
     comunes = modelos.sub(y, axis=0).dropna()
     seleccion = comunes.loc['2026-02'].abs().mean()
     ganador = seleccion.idxmin()
@@ -167,6 +197,8 @@ def evaluar(y, variable):
             if nombre == 'dos_partes':
                 for col in prob:
                     fila['brier_'+col] = ((prob.loc[idx,col]-mojado.astype(float))**2).mean()
+        if nombre == "ets_ann":
+            fila.update({"alfa_" + m.replace("-", "_"): a for m, a in alfas.items()})
         metricas.append(fila)
     elegido = bandas[ganador].copy()
     elegido.loc[elegido.index < '2026-04-01'] = np.nan

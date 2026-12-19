@@ -112,3 +112,30 @@ class Pronostico(unittest.TestCase):
             self.assertTrue(pred.loc[t].isna().all())
         self.assertTrue(prob.dos_partes.dropna().between(0,1).all())
         self.assertTrue(pred.dos_partes.dropna().ge(0).all())
+
+
+class Suavizado(unittest.TestCase):
+    def test_ets_usa_nivel_previo_y_reanuda_sin_imputar(self):
+        from src.pronostico import ets_ann
+        i = pd.date_range("2026-01-31 20:00", periods=9, freq="h")
+        y = pd.Series([2., 2., 2., 2., 4., np.nan, 6., 8., 10.], index=i)
+        pred, alfas = ets_ann(y)
+        a = alfas["2026-02"]
+        self.assertAlmostEqual(pred.iloc[4], 2.)
+        self.assertAlmostEqual(pred.iloc[5], 2. + 2.*a)
+        self.assertTrue(pd.isna(pred.iloc[6]))
+        self.assertAlmostEqual(pred.iloc[7], (1-a)*(2+2*a) + a*6.)
+
+    def test_abril_no_decide_alfa_ni_eleccion(self):
+        from src.pronostico import ets_ann, evaluar
+        i = pd.date_range("2025-12-01", "2026-04-04", freq="h")
+        x = pd.Series(np.cos(np.arange(len(i)) / 3) + 2., index=i)
+        otra = x.copy()
+        otra.loc['2026-04'] = 44.
+        a, b = (ets_ann(y) for y in (x, otra))
+        self.assertEqual(a[1], b[1])
+        pd.testing.assert_series_equal(a[0].loc[:'2026-04-01 00:00'],
+                                       b[0].loc[:'2026-04-01 00:00'])
+        def seleccion(y):
+            return [(m['modelo'], m['mae_febrero'], m['elegido']) for m in evaluar(y,'t')[1]]
+        self.assertEqual(seleccion(x), seleccion(otra))

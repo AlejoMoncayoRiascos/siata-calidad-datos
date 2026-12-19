@@ -17,7 +17,7 @@ PASOS = [
     "src.completitud", "src.piloto_i1", "src.auditar_nivel_803",
     "src.reglas", "src.negativos_803", "src.indicadores",
     "src.particiones", "src.consumo_bi", "src.informe",
-    "src.series", "src.contrastes", "src.tablero",
+    "src.series", "src.contrastes", "src.diagnostico", "src.figuras", "src.tablero",
 ]
 
 

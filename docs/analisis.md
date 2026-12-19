@@ -22,6 +22,22 @@ El periodo comprende 217 440 minutos esperados por serie. Los cuatro archivos es
 | 3 · [Radiación](../resultados/huecos.csv). Faltan 1 752 minutos seguidos. | Se pierde más de un ciclo diario. | Telemetría debe cotejar el registrador y recuperar el lote si existe. |
 | 4 · [Viento](../resultados/contrastes.json). El 5 de marzo coexisten un pico y 27 minutos con cuatro ceros y código 1567. | Filtrar todo el episodio borraría una posible ráfaga. | Separar el pico de las rachas de ceros y solicitar diagnóstico del anemómetro. |
 
+### A2–A4 · Distribuciones, faltantes y calendario
+
+![Histogramas horarios de doce variables, con sectores de dirección y frecuencia de horas secas](figuras/distribuciones.png)
+
+Las barras de precipitación describen las horas húmedas. El porcentaje de horas secas se calcula sobre todas las horas completas. En p1 el 91,2 % son secas, frente al 79,8 % en p de la 367. La diferencia puede reflejar distinta resolución o respuesta. Las agrupaciones de nivel por encima de 150 cm motivan el contraste por calidad de la sección siguiente. Las direcciones se agrupan por sectores de 45° con el norte centrado en 0°.
+
+![Minutos sin observación por hora y mes para las cuatro variables objetivo](figuras/ausencias.png)
+
+La 6004 pierde minutos en las 24 horas del reloj en abril. La 803 concentra diez ausencias de ese mes en la franja de las 12. La [tabla horaria](../resultados/horas.csv) asigna los minutos a la hora que los perdió. En cambio, el [inventario de rachas](../resultados/huecos.csv) localiza el inicio de cada interrupción.
+
+![Perfil horario y resumen por día de semana con número de días completos](figuras/ciclos.png)
+
+En la 367, la media de temperatura pasa de 16,37 °C a las 06 h a 24,21 °C a las 13 h. Para la semana exijo días completos. El acumulado medio de p1 varía de 2,55 mm el sábado a 8,87 mm el lunes, con 21 y 22 días, respectivamente. Unos pocos aguaceros pueden dominar esas medias. La 6004 solo aporta siete lunes completos. La diferencia descriptiva entre días y la correlación a 168 h no bastan para afirmar un patrón semanal estable.
+
+[Generador de figuras](../src/figuras.py) · [Perfiles y conteos de días](../resultados/diagnostico.json) · [Cálculos horarios](../src/diagnostico.py).
+
 ### Nivel 803 · Cuánto cambia el resultado al filtrar
 
 Cada celda es el promedio mensual de medianas horarias en cm. La cifra entre paréntesis es el número de horas incluidas. La última columna es un análisis de sensibilidad que admite desde un minuto con código 1 o 2.
@@ -55,14 +71,29 @@ Para explorar, resto una media centrada de 168 h con al menos 120 datos y luego 
 
 Al 5 %, ADF rechaza raíz unitaria en nivel y lluvia. KPSS no rechaza la hipótesis de media constante en los cuatro tramos. El 0,10 es el borde de su tabla. En temperatura y radiación el diagnóstico es inconcluso. La señal a una semana se debilita al eliminar tendencia y ciclo diario. Los tramos tienen duraciones diferentes y cinco meses no identifican un ciclo anual.
 
+#### Otra comprobación de B2 · Descomposición STL y memoria de la señal
+
+En el mismo tramo continuo de ADF y KPSS aplico [STL en statsmodels](https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.STL.html) con periodo de 24 horas y suavizador estacional de 13. El ajuste robusto reduce el peso de extremos en tendencia y ciclo. En p1 lo desactivo para conservar los pulsos de una señal dominada por ceros. La componente diaria de lluvia es descriptiva y puede absorber parte de un aguacero. Los tramos no son contemporáneos y el de radiación cubre apenas diez días. STL usa vecinos futuros y queda fuera del pronóstico.
+
+![Observación, tendencia, componente diaria y residuo en el mayor tramo continuo de cada estación](figuras/stl.png)
+
+![ACF y PACF a 48 horas sobre las series y los residuos de STL](figuras/acf_pacf.png)
+
+La [ACF](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.acf.html) mide la dependencia por rezago y la [PACF](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.pacf.html) la asociación lineal restante al controlar los rezagos intermedios. Uso autocovarianza con denominador fijo y Yule–Walker sin ajuste. A 24 h la ACF de temperatura pasa de 0,797 a 0,196 y la de radiación de 0,744 a 0,129. A una hora la PACF residual sigue en 0,696 y 0,604. Queda memoria de corto plazo. En lluvia la ACF diaria original apenas alcanza 0,052. Los coeficientes difieren de la tabla previa por el tramo, la descomposición y el estimador. [Resultados por rezago](../resultados/diagnostico.json).
+
 ### B3 y B4 · Cómo se evita mirar el futuro
 
 [Implementación](../src/pronostico.py) · [Pruebas de causalidad temporal](../tests/test_series.py) · [Todos los resultados](../resultados/modelos.csv).
 
 1. Se comparan persistencia, mismo valor del día anterior y media de la misma hora de los siete días previos con al menos cuatro antecedentes. Se añade cero para lluvia.
-2. Ajusto una autorregresión lineal por mínimos cuadrados con constante, rezagos de 1 y 24 h, seno y coseno de la hora. Los [árboles con potenciación por gradiente](https://doi.org/10.1214/aos/1013203451) reciben los mismos predictores. Uso pérdida absoluta, 80 iteraciones, tasa 0,06, siete hojas como máximo, mínimo 15 registros por hoja y semilla 35. Son decisiones del ensayo, sin búsqueda de hiperparámetros en abril.
+2. Ajusto una [autorregresión con variables externas (ARX)](https://www.statsmodels.org/stable/generated/statsmodels.tsa.ar_model.AutoReg.html) por mínimos cuadrados. En la parte autorregresiva equivale a un AR(24) restringido, con coeficientes 2 a 23 fijados a cero, sin diferencias ni medias móviles. Agrego una constante y dos términos de calendario conocidos de antemano. Es una regresión dinámica con estructura AR y no presupone haber ajustado un SARIMA estacional. Los [árboles con potenciación por gradiente](https://doi.org/10.1214/aos/1013203451) reciben los mismos predictores. Uso pérdida absoluta, 80 iteraciones, tasa 0,06, siete hojas como máximo, mínimo 15 registros por hoja y semilla 35. Son decisiones del ensayo, sin búsqueda de hiperparámetros en abril.
 3. Para lluvia separo probabilidad de ocurrencia y cantidad positiva con clasificador y regresión gamma de árboles. Su producto estima la media, mientras que el MAE favorece la mediana. La estructura se inspira en [Sloughter et al. (2007)](https://doi.org/10.1175/MWR3441.1). Aquí se dispone de rezagos locales y se usan árboles en lugar del ensamble meteorológico del artículo.
-4. [Origen móvil](https://doi.org/10.1016/S0169-2070%2800%2900065-0) cada hora. Reajusto al comenzar febrero, marzo y abril, usando solo meses anteriores desde diciembre. Selecciono por menor MAE de febrero, uso marzo para iniciar la calibración y evalúo abril en horas comunes. Los rezagos y la banda se actualizan al avanzar el reloj. La revisión se diseñó después de conocer los resultados previos de abril, así que hace falta otro periodo para confirmar el desempeño.
+4. Para medir cuánto aporta adaptar solo el nivel local incluyo [suavizado exponencial simple, ETS(A,N,N)](https://otexts.com/fpp3/ets.html). El pronóstico es el nivel anterior. Tras observar el valor, actualizo el nivel sumando α veces el error. Inicio con la primera observación disponible. Un faltante suspende la actualización y el pronóstico inmediatamente posterior. Cada mes elijo α por menor error cuadrático medio de un paso en los meses anteriores, entre 0,05, 0,10, 0,20, 0,40, 0,60, 0,80, 0,95 y 0,99. El modelo no incluye tendencia ni estacionalidad. Sirve de contraste también para lluvia, donde los ceros y las colas limitan el modelo aditivo. Las bandas se estiman empíricamente para todos.
+5. [Origen móvil](https://doi.org/10.1016/S0169-2070%2800%2900065-0) cada hora. Reajusto al comenzar febrero, marzo y abril, usando solo meses anteriores desde diciembre. Selecciono por menor MAE de febrero, uso marzo para iniciar la calibración y evalúo abril en horas comunes. Los rezagos y la banda se actualizan al avanzar el reloj. El pronóstico de la hora t puede usar lo observado hasta t−1, condicionado a que ya se haya recibido. Marzo y abril nunca entran en la elección por MAE de febrero.
+
+**Alcance de abril.** Ya se conocían resultados preliminares al ampliar el análisis. El ajuste del reloj respondió a una identidad trigonométrica y a la discrepancia entre plataformas. No se eligió para minimizar el error de abril. ETS se incorporó en la revisión posterior con el mismo calendario. Abril es una prueba retrospectiva, con posible sesgo de diseño. La confirmación independiente requiere un periodo nuevo.
+
+**Comprobación de causalidad temporal.** En una copia de cada serie sumo 100 unidades a partir del 15 de abril a las 12 h, conservando los huecos. La [prueba de integración](../tests/test_originales.py) exige que la selección, el error de febrero y las predicciones e intervalos del ganador hasta esa hora, incluida, permanezcan iguales. También verifica las salidas de ARX, árboles y probabilidades. La [prueba de ETS](../tests/test_series.py) modifica todo abril y comprueba que sus parámetros permanecen iguales. Esto verifica dependencias del código, sin descartar el sesgo de decisiones humanas posteriores.
 
 **El reloj como predictor.** A las 03:00 y a las 09:00 el seno del ciclo diario es el mismo. En la primera ejecución hubo 21 valores de seno en Windows y 22 en Linux. Un árbol puede separar horas por residuos numéricos. En un ensayo con el código de 2e5949b, igualar solo el seno de esas dos horas reprodujo en Linux los errores medios absolutos de Windows para nivel y lluvia a seis decimales. Para respetar todas las simetrías redondeo las dos coordenadas del reloj a 12 decimales antes del ajuste. La [prueba de simetría](../tests/test_series.py) exige 13 valores por eje y 24 pares horarios distintos. Los datos observados mantienen su precisión.
 
@@ -74,6 +105,8 @@ MAE es la media de errores absolutos. RMSE es la raíz del promedio de errores c
 | Lluvia, mm | Cero | 720 | 0,276 | 2,183 | 0,798 | 35,5 % |
 | Temperatura, °C | Árboles | 720 | 0,456 | 0,795 | 0,612 | 41,5 % |
 | Radiación, W/m² | Árboles | 646 | 48,492 | 96,617 | 0,666 | 44,3 % |
+
+**Comparación estadística.** El [MAE de abril](../resultados/modelos.csv) para ETS y ARX, respectivamente, fue 0,630 y 0,927 cm en nivel, 0,485 y 0,431 mm en lluvia, 0,785 y 0,583 °C en temperatura y 87,608 y 66,746 W/m² en radiación. En las dos últimas, ETS escogió α = 0,99 y siguió muy de cerca la última observación. Incorporarlo al conjunto de candidatos no cambió ningún ganador de febrero.
 
 ### B5 · ¿Cuándo deja de proteger la banda del 90 %?
 
@@ -141,6 +174,10 @@ Si falta la última hora, suspender el pronóstico operativo propuesto. Antes de
 ## D · Del mismo sitio a estaciones distintas
 
 **D1.** En la 367, con código 1, Spearman es −0,906 para temperatura y humedad y 0,863 para viento medio y máximo, con 216 712 pares. La distancia angular mínima mediana entre direcciones es 12° cuando ambas velocidades son positivas. Entre [p1 y p2](../resultados/relacion_35.json) la correlación de 0,613 cae a 0,272 si al menos un canal registra lluvia. Influyen los ceros compartidos. En las dos redes univariadas comparo [distribuciones por categoría de calidad](../resultados/codigos.csv) y autocorrelación, sin tratar los códigos como cantidades.
+
+![Dos matrices de correlaciones de la estación 367 con escala fija de menos uno a uno](figuras/spearman_367.png)
+
+**D1 y D3 · ¿Cuánto comparten por la hora del día?** Aquí uso las 3 606 horas completas comunes a las seis variables lineales de la 367, sin filtrar la etiqueta de SIATA. Este soporte difiere del contraste por minuto anterior. En cada columna resto la media de esa hora del reloj en los cinco meses y vuelvo a ordenar los valores para obtener Spearman. Temperatura y viento medio pasan de 0,680 a 0,291. Temperatura y humedad mantienen gran parte de su asociación inversa, de −0,911 a −0,804. El primer par comparte más del ciclo diario. Los empates de precipitación y las observaciones dudosas afectan los coeficientes. Las direcciones se tratan por distancia angular porque 359° y 1° son vecinos. [Matriz y tamaño de muestra](../resultados/diagnostico.json).
 
 **D2.** [Distancias y casos](../resultados/contrastes.json) calculados con [haversine](../src/contrastes.py), radio terrestre aproximado de 6 371 km. Los catálogos de [35](https://datos.siata.gov.co/api/access/datafile/86733?format=original) y [367](https://datos.siata.gov.co/api/access/datafile/81161?format=original) informan coordenadas idénticas. La [803](https://datos.siata.gov.co/api/access/datafile/86734?format=original) se ubica a 0,24 km de la 35 y la [6004](https://datos.siata.gov.co/api/access/datafile/81163?format=original) a 21,64 km de la 367. Se trata de distancias entre coordenadas declaradas. Hay que confirmar emplazamiento, sincronía y conexión hidráulica.
 

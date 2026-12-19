@@ -22,6 +22,8 @@ Abre **Explorar el tablero** para cambiar de estación y consultar los eventos. 
 
 ## Recorrido de la prueba
 
+[Distribuciones](docs/figuras/distribuciones.png) · [Huecos](docs/figuras/ausencias.png) · [Ciclos](docs/figuras/ciclos.png) · [STL](docs/figuras/stl.png) · [ACF y PACF](docs/figuras/acf_pacf.png) · [Correlaciones](docs/figuras/spearman_367.png)
+
 | Parte 1 | Aplicación en la Parte 2 |
 | --- | --- |
 | [1.1–1.2 · Calidad y capas](parte1/01_calidad.md) | A · [Perfil de las cuatro estaciones](resultados/perfil.csv) |
@@ -47,16 +49,16 @@ Para regenerar todo, usar Python 3.12 o 3.13, instalar `python -m pip install -r
 python reproducir.py
 ```
 
-El comando ejecuta las pruebas, calcula las tablas de los cuatro CSV, prepara la carpeta local `PowerBI/` y actualiza el HTML. La [auditoría externa 1.9](parte1/05_auditoria.md) se reproduce aparte con `python -m src.portal` y acceso al portal. Las capturas documentan la vista de entrega. Para ejecutar solo pruebas usa `python -m unittest`. El [modelo de consumo opcional](docs/consumo_power_bi.md) usa agregados. Los CSV originales, el listado de contraste particular y las conexiones empresariales quedan fuera del repositorio.
+El comando ejecuta las pruebas, calcula las tablas de los cuatro CSV, crea las [seis figuras](docs/figuras/), prepara la carpeta local `PowerBI/` y actualiza el HTML. Para reconstruir solo las figuras basta con `python -m src.figuras` y las tablas públicas. La [auditoría externa 1.9](parte1/05_auditoria.md) se reproduce aparte con `python -m src.portal` y acceso al portal. Las capturas documentan la vista de entrega. Para ejecutar solo pruebas usa `python -m unittest`. El [flujo de GitHub Actions](https://github.com/AlejoMoncayoRiascos/siata-calidad-datos/actions/workflows/tests.yml) ensaya Python 3.12 y 3.13 con las tablas públicas. Dos comprobaciones de integración requieren `data/raw/`. Solo se omiten si falta esa carpeta. El [modelo de consumo opcional](docs/consumo_power_bi.md) usa agregados. Los CSV originales, el listado de contraste particular y las conexiones empresariales quedan fuera del repositorio.
 
 ### Comprobar sin sobrescribir
 
 Con las dependencias instaladas, ejecutar `python reproducir.py --verificar`. También se puede indicar otra carpeta con los cuatro originales, por ejemplo `python reproducir.py --verificar "C:\SIATA\datos"`.
 
-La verificación comprueba las cuatro huellas completas, ejecuta las pruebas en una carpeta temporal con las salidas vacías y compara **24 archivos** con la copia local del repositorio. Son 22 tablas o resúmenes en `resultados/`, el informe de la 803 y el HTML.
+La verificación comprueba las cuatro huellas completas, ejecuta las pruebas en una carpeta temporal con las salidas vacías y compara **25 archivos** con la copia local del repositorio. Son 23 tablas o resúmenes en `resultados/`, el informe de la 803 y el HTML.
 
 Las salidas usan saltos de línea LF. El programa distingue coincidencias exactas, cambios de formato y diferencias de contenido. Solo admite como formato los saltos CRLF frente a LF y la compresión del tablero cuando coinciden la plantilla y los datos descomprimidos. Si detecta un cambio de contenido muestra el primer fragmento distinto por archivo. Una prueba fallida, un dato distinto o un archivo faltante producen un código de error. Para diagnosticarlo, conservar la salida anterior al resumen y el identificador del commit.
 
-Para incluir el archivo 25, `portal.csv`, añadir `--portal data/portal` con las 20 descargas públicas nombradas según el [inventario](docs/cortes_portal.csv). Las capturas, los textos escritos a mano y la carpeta local de Power BI quedan fuera de este cotejo. Para identificar la versión comprobada, consultar `git rev-parse HEAD` y `git status --short` en una copia limpia.
+Para incluir el archivo 26, `portal.csv`, añadir `--portal data/portal` con las 20 descargas públicas nombradas según el [inventario](docs/cortes_portal.csv). Las figuras se regeneran, pero sus píxeles pueden variar según las fuentes y el sistema. El cotejo incluye los resultados numéricos del diagnóstico. Las imágenes, el cuaderno, los textos escritos a mano y la carpeta local de Power BI quedan fuera de este cotejo. Para identificar la versión comprobada, consultar `git rev-parse HEAD` y `git status --short` en una copia limpia.
 
 **Alcance.** Es un prototipo retrospectivo con reglas provisionales. La causa física de cada señal requiere corroboración. La clasificación es orientativa. Power BI Desktop, la nube y la operación en vivo quedan fuera de la ejecución probada.
