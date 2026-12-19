@@ -7,7 +7,9 @@
 Pedí apoyo para interpretar el enunciado, contrastar mis hipótesis con literatura y convertirlas en código reproducible. Me interesaba poder explicar qué decisión cambia cuando una medición queda en revisión. También pedí simplificar la entrega para que se pudiera recorrer desde el repositorio.
 
 - **ChatGPT con Codex** revisó mis ejemplos y archivos, buscó fuentes, propuso buena parte de la implementación, escribió y ejecutó código, preparó las tablas, el cuaderno, la documentación y el tablero. También asistió con Git. La redacción de este manifiesto recibió el mismo apoyo.
-- **Claude y Gemini.** Según mis notas de trabajo, empleé Claude para explorar las series, las guías y los códigos de calidad, y Gemini para revisar el resumen, el plan de pruebas y la declaración de IA. No tengo una atribución comprobable de cada sugerencia individual. Los cálculos que presento tienen como referencia los programas del repositorio.
+- **Claude** preparó un perfil de los cuatro archivos, revisó el cálculo circular del viento y contrastó las guías y catálogos con los análisis. La distribución diaria de radiación motivó revisar el reloj. La evidencia de UTC es la guía 111. Se corrigieron dos interpretaciones iniciales al consultar las tablas. El código 2 distingue la entrega tardía y el 1567 por sí solo no identifica una tormenta.
+- **Gemini** cuestionó el plan de pruebas, la calibración del pronóstico y el boceto. De esa revisión quedaron las pruebas de regresión y el diseño previo del tablero. Se descartaron una calibración fija para varios meses y la interpretación de todo nivel negativo como válido.
+- **ChatGPT con Codex** también contrastó los 20 archivos mensuales y propuso la auditoría. Se retiró la atribución de las diferencias de etiqueta a una intervención manual porque dos cortes no prueban la causa.
 - También aporté una revisión externa con posibles objeciones de un evaluador. Sus puntajes son estimaciones. Pedí contrastar las observaciones con el enunciado y las mediciones.
 
 ## Qué aporté y qué cambió durante el trabajo
@@ -23,7 +25,7 @@ Pedí apoyo para interpretar el enunciado, contrastar mis hipótesis con literat
 
 ## Qué comprobé personalmente
 
-Abrí el HTML, probé la interacción, observé que GitHub mostraba el código al entrar al archivo y activé GitHub Pages. Pedí validar el enlace público. Las ejecuciones de Python, comparaciones de huellas y salidas, pruebas automatizadas y comprobaciones del navegador descritas en esta entrega corresponden al asistente. No he realizado una reproducción independiente del flujo completo.
+Abrí el HTML, probé la interacción, observé que GitHub mostraba el código al entrar al archivo y activé GitHub Pages. Pedí validar el enlace público. La revisión externa de la versión 97448b9 describió un clon limpio y 61 pruebas. Codex repitió el cálculo y el contraste de salidas en su entorno. Mi comprobación directa se limita al tablero y a la activación de Pages. No atribuyo a mi equipo las ejecuciones de terceros.
 
 ## Qué significa el historial
 
@@ -38,3 +40,7 @@ Se descartó interpretar la media de diciembre como evidencia de un descenso sos
 ## Publicación y revisión del tablero
 
 Al comprobar que el repositorio mostraba el HTML como código, activé Pages. El asistente enlazó la versión interactiva desde el README, incorporó los tipos de evento, las bandas por condición y las capturas. La versión se probó con Chromium en dos anchos de pantalla. La dirección del viento usa una escala de 0° a 360° y la lluvia se representa con barras. La radiación conserva UTC porque los otros relojes necesitan confirmación.
+
+## Revisión de fuentes y autoría
+
+Solicité revisar la atribución por herramienta y la prueba de reproducibilidad. La revisión externa señaló que faltaba verificar la inactividad de la 6004. Codex consultó la copia de la ficha 521 y comprobó su huella en los metadatos del corte. La fecha corresponde a la actualización de la ficha. Se retiró la interpretación de que fechara una interrupción. La comparación con IDEAM y USGS ahora incluye explícitamente el punto de partida de SIATA.
