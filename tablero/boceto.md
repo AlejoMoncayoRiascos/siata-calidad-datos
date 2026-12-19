@@ -10,11 +10,16 @@
 | Investigación | Cruce de las dos decisiones por minuto | Evolución mensual de I2 y κ |
 | Pie | Método, umbrales, límites y relojes | Fuente y versión |
 
-En móvil se apilan los paneles en ese orden. Las barras parten de cero y el texto permite interpretar estados sin depender del color. Para una siguiente versión se reservan vistas separadas de serie y pronóstico, eventos filtrables y relaciones. El prototipo actual cubre salud y concordancia.
+En móvil se apilan los paneles en ese orden. Las barras parten de cero y el texto permite interpretar estados sin depender del color. Este esquema corresponde al primer diseño de salud. La ampliación se planteó antes de incorporar las demás vistas.
 
-## Ampliación antes de construir las otras vistas
+## Ampliación prevista
 
 - F3. Cuatro botones de estación, selector de variable y fechas. Serie horaria con marcas de calidad y pronóstico retrospectivo para abril.
 - F4. Debajo de la serie, revisar horas por motivo y gravedad. Una hora puede contener varias señales.
 - F5. En una vista independiente, comparar lluvia y nivel por desfase antes y después de quitar el ciclo diario.
 - F6 y F7. Ayuda sobre unidades y límites junto a los controles. Un HTML autónomo y una descarga de datos horarios.
+
+
+## Qué cambió al implementarlo
+
+El [tablero publicado](https://alejomoncayoriascos.github.io/siata-calidad-datos/tablero/salud.html) abre en abril para que se vean los pronósticos. El cruce de objeciones se consulta en el detalle de indicadores. En lugar de una curva de κ se priorizó el desempeño de la banda por condición y la investigación de señales por hora. Con más tiempo se enlazarían episodios multihorarios con la bitácora de campo y el seguimiento de la recepción.

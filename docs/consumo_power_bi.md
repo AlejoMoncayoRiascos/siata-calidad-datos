@@ -13,7 +13,7 @@ Abrir Power BI Desktop y usar **Obtener datos → Texto/CSV** para cada tabla de
 | `Pronosticos.csv` | Tabla de MAE, RMSE y cobertura por variable y modelo. La columna `elegido` identifica la alternativa seleccionada. |
 | `Rezagos.csv` | Línea de rho por rezago. Seleccionar mes 0 para el total y una sola transformación. |
 
-Usar filtros locales de cada visual o dimensiones únicas de serie y calendario. Evitar relaciones muchos a muchos entre tablas de hechos. Para revisar anomalías, filtrar horas donde `propia` o `siata` sea mayor que cero o `minutos` sea menor de 60. La columna `regla` conserva el motivo local.
+Usar filtros locales de cada visual o dimensiones únicas de serie y calendario. Evitar relaciones muchos a muchos entre tablas de hechos. Para revisar eventos, filtrar `tipo` no vacío por `prioridad`. `evidencia` explica la hipótesis. `regla`, `codigos` y `mad` conservan el control local, los códigos cuestionados del proveedor y los minutos señalados por el método estadístico. Un MAD vacío carece de base o no aplica.
 
 El cuaderno y `python reproducir.py` preparan esta carpeta. Si importaste `CalidadMes.csv` directamente, salta a las medidas. La consulta M siguiente sirve para partir de la salida completa de indicadores.
 

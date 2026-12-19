@@ -7,19 +7,22 @@
 <header><div><small>SIATA &nbsp; / &nbsp; CALIDAD DE DATOS &nbsp; · &nbsp; PROTOTIPO</small><h1>Cuatro estaciones, cinco meses</h1>1 dic 2025 – 30 abr 2026 &nbsp; · &nbsp; Análisis retrospectivo</div></header>
 <main><p id="loading">Cargando datos locales… Si esta vista no permite ejecutar scripts, descarga el HTML y ábrelo con Chrome o Edge.</p>
 <div id="stations" class="cards"></div>
-<div class="panel row"><label>Variable<select id="variable"></select></label><label>Periodo de los indicadores<select id="period"><option value="Periodo">Cinco meses</option><option value="2025-12">Diciembre</option><option value="2026-01">Enero</option><option value="2026-02">Febrero</option><option value="2026-03">Marzo</option><option value="2026-04">Abril</option></select></label><button id="save">Descargar serie CSV ↓</button></div>
+<div class="panel row"><label>Variable<select id="variable"></select></label><label>Periodo de los indicadores<select id="period"><option value="Periodo">Cinco meses</option><option value="2025-12">Diciembre</option><option value="2026-01">Enero</option><option value="2026-02">Febrero</option><option value="2026-03">Marzo</option><option value="2026-04" selected>Abril</option></select></label><button id="save">Descargar serie CSV ↓</button></div>
 <div id="metrics" class="cards metrics"></div>
+<details><summary>¿Qué explica los indicadores?</summary><p id="explica"></p></details>
 <div class="panel">
 <div class="row" id="dates"><h2 id="title">Serie por hora</h2><label>Desde<input id="start" type="date" min="2025-12-01" max="2026-04-30" value="2026-04-01"></label><label>Hasta<input id="end" type="date" min="2025-12-01" max="2026-04-30" value="2026-04-30"></label><button id="all">Todo</button></div>
-<div class="legend"><b style="color:#006962">━ Observado</b>　<span style="color:#5140a6" id="future">┄ Pronóstico a 1 h · banda del 90 %</span>　▧ Sin agregado　<span style="color:#a92b50">▲ Regla local</span>　<span style="color:#91530b">● SIATA</span></div>
+<div class="legend"><b style="color:#006962">━ Observado</b>　<span style="color:#5140a6" id="future">┄ Pronóstico a 1 h · banda objetivo del 90 %</span>　▧ Sin agregado　<span style="color:#a92b50">▲ Regla local</span>　<span style="color:#91530b">● SIATA</span>　<span id="madLabel" style="color:#40588d">▪ MAD</span></div>
 <canvas id="serie" role="img" aria-label="Serie horaria seleccionada con marcas de revisión"></canvas><div id="cursor" aria-live="polite"></div>
-<p id="note" class="muted"></p></div>
-<div class="panel"><div class="row"><h2>Horas para revisar</h2><select id="filter" aria-label="Tipo de señal"><option value="todas">Todas las señales</option><option value="hueco">Sin agregado</option><option value="local">Regla local</option><option value="siata">Bandera de SIATA</option></select><select id="severity" aria-label="Prioridad"><option>Toda prioridad</option><option>Alta</option><option>Media</option></select></div><div class="scroll"><table><thead><tr><th>Hora</th><th>Hipótesis por verificar</th><th>Detección</th><th>Prioridad</th></tr></thead><tbody id="events"></tbody></table></div><div class="row" id="markers"><small id="count"></small><button id="more">Mostrar más</button></div></div>
+<p id="note" class="muted"></p>
+<details id="precision"><summary>¿En qué condiciones falla el pronóstico?</summary><p id="resumenB"></p><div class="scroll" id="bandas"></div></details></div>
+<div class="panel"><div class="row"><h2>Horas para revisar</h2><select id="filter" aria-label="Tipo de señal"><option value="todas">Todas las señales</option><option value="hueco">Sin agregado</option><option value="local">Regla local</option><option value="siata">Bandera de SIATA</option><option value="mad">Método MAD</option></select>
+<select id="tipo" aria-label="Hipótesis de evento"><option value="">Todas las hipótesis</option><option>Comunicación</option><option>Adquisición</option><option>Sensor</option><option>Configuración</option><option>Evento físico</option><option>Indeterminado</option></select><select id="severity" aria-label="Prioridad"><option>Toda prioridad</option><option>Alta</option><option>Media</option></select></div><p class="muted">El tipo sugiere qué investigar primero. Una señal puede tener varias causas. La prioridad indica urgencia de revisión del dato.</p><div class="scroll"><table><thead><tr><th>Hora</th><th>Hipótesis por verificar</th><th>Detección</th><th>Prioridad</th></tr></thead><tbody id="events"></tbody></table></div><div class="row" id="markers"><small id="count"></small><button id="more">Mostrar más</button></div></div>
 <div class="panel"><div class="row"><h2>Lluvia 35 y nivel 803 · cinco meses</h2><select id="lag" aria-label="Transformación de series"><option value="nivel">Series originales</option><option value="sin_ciclo">Sin media por hora del día</option><option value="cambio">Cambio de nivel</option></select></div><p class="muted">Correlación de Spearman por rezago en minutos. Cada punto compara lluvia con el nivel posterior. Esta vista es independiente de la estación seleccionada.</p><canvas id="corr" style="height:160px" aria-label="Correlación de Spearman por rezago"></canvas><p id="desc"></p></div>
 <details><summary>Cómo leer los indicadores, banderas y horarios</summary>
 <p>I1 muestra el porcentaje de minutos disponibles y el peor estado horario. Se aceptan 60 de 60 minutos. Hay alerta con 57 a 59 y estado crítico por debajo de 57, con racha de al menos 3 minutos o si falta nivel durante la ventana de lluvia previa. Una racha menor también puede generar alerta. La ventana de lluvia aplica solo a la 803. Por verificar indica contexto incompleto.</p>
 <p id="limits"></p><p>I2 compara minutos con dos dictámenes. I3 usa códigos de tiempo real del proveedor. La falta de objeciones no certifica la medición. Las alertas aquí son de calidad, sin uso como advertencia de riesgo.</p>
-<p>Se exige una hora completa para agregar. Los centinelas y minutos con varias lecturas no se promedian. Una colisión puede contar como presencia para I1. La prioridad alta se asigna a horas sin agregado o con nivel fuera de rango. Las demás señales son de revisión media. El tipo es una hipótesis, pendiente de evidencia de campo.</p>
+<p>Se exige una hora completa para agregar. Los centinelas y minutos con varias lecturas no se promedian. Una colisión puede contar como presencia para I1. Las horas incompletas, niveles fuera del rango local y posibles eventos físicos tienen prioridad alta. Una hora puede reunir señales distintas. La tabla muestra la primera hipótesis según la prioridad de revisión. Hay que confirmarla con bitácoras u otra fuente. MAD marca desviaciones de más de 3,5 en el puntaje robusto respecto de los 60 minutos previos. Sin historia suficiente o con dispersión cero se abstiene. Se calcula para nivel, p1, temperatura, velocidad media y radiación.</p>
 <div id="dictionary" class="scroll"></div><p>Fuente · cuatro CSV suministrados para la prueba. Corte 30 de abril de 2026. Actualización del prototipo 18 de diciembre de 2026. Reloj de la 6004 en UTC. Las demás fechas siguen la marca original, sin conversión implícita. Perfil de reglas 0.3.</p></details>
 </main>
 <script>
@@ -29,9 +32,10 @@ const etiquetas={nivel:['Nivel','cm','Mediana'],p1:['Pluviómetro 1','mm','Suma'
 let D,c=803,v='nivel',inicio=0,fin=0,serie=[],limite=6
 function elegir(id){
  c=id
+ $('tipo').value='';$('severity').selectedIndex=0;$('filter').value='todas'
  $('stations').innerHTML=[803,35,367,6004].map(k=>'<button aria-pressed="'+(k===c)+'" onclick="elegir('+k+')"><small>ESTACIÓN '+k+'</small><b>'+red[k][0]+'</b></button>').join('')
  $('variable').innerHTML=red[c][1].map(k=>'<option value="'+k+'">'+etiquetas[k][0]+' · '+k+'</option>').join('')
- $('dictionary').innerHTML='<h3>Estación '+c+'</h3><table><tr><th>Código</th><th>Interpretación</th><th>Alcance</th></tr>'+D.codigos.filter(x=>+x.estacion===c).map(x=>'<tr><td>'+x.codigo+'</td><td>'+x.interpretacion+'</td><td>'+x.alcance+'</td></tr>').join('')+'</table>'
+ $('dictionary').innerHTML='<h3>Estación '+c+'</h3><table><tr><th>Variable</th><th>Unidad</th><th>Agregado</th></tr>'+red[c][1].map(k=>'<tr><td>'+etiquetas[k][0]+' ('+k+')</td><td>'+etiquetas[k][1]+'</td><td>'+etiquetas[k][2]+'</td></tr>').join('')+'</table><table><tr><th>Código</th><th>Interpretación</th><th>Alcance</th><th>Calidad</th><th>Tiempo real</th></tr>'+D.codigos.filter(x=>+x.estacion===c).map(x=>'<tr><td>'+x.codigo+'</td><td>'+x.interpretacion+'</td><td>'+x.alcance+'</td><td>'+x.confiabilidad+'</td><td>'+x.tiempo_real+'</td></tr>').join('')+'</table>'
  actualizar()
 }
 function tarjeta(t,q,e,p){
@@ -41,15 +45,26 @@ function tarjeta(t,q,e,p){
 function actualizar(){
  v=$('variable').value
  const r=D.indicadores.find(x=>x.variable===v&&x.periodo===$('period').value)
- $('metrics').innerHTML=tarjeta('I1 · Cobertura',r.i1a,r.e1,r.criticas+' h críticas de '+r.horas+' · peor hora')+tarjeta('I2 · Sin objeciones',r.i2,r.estado_i2,fmt(r.ambos_sin,0)+' de '+fmt(r.n,0)+' minutos comparables')+tarjeta('I3 · Oportunidad declarada',r.i3,r.estado_i3,fmt(r.tiempo_real,0)+' de '+fmt(r.base_i3,0)+' minutos')
- $('title').innerText=etiquetas[v][0]+' · '+etiquetas[v][1]
+ $('metrics').innerHTML=tarjeta('I1 · Cobertura',r.i1a,r.e1,'Horas críticas: '+r.criticas+' de '+r.horas+' · peor estado')+tarjeta('I2 · Sin objeciones',r.i2,r.estado_i2,fmt(r.ambos_sin,0)+' de '+fmt(r.n,0)+' minutos comparables')+tarjeta('I3 · Oportunidad declarada',r.i3,r.estado_i3,fmt(r.tiempo_real,0)+' de '+fmt(r.base_i3,0)+' minutos')
+ $('explica').innerText='En el periodo de indicadores hay '+fmt(r.presentes,0)+' de '+fmt(r.esperados,0)+' minutos. Racha máxima acumulada de ausencia: '+r.racha+' min. '+(r.motivos?'Peor estado por '+r.motivos+' (I1a cobertura, I1b racha, I1c lluvia previa). ':'')+(c===803?r.sin_contexto+' min con contexto de lluvia incierto. ':'')+'Minutos objetados solo por SIATA: '+fmt(r.d_propia,0)+'. Solo por regla local: '+fmt(r.d_proveedor,0)+'. Por ambos: '+fmt(r.ambos_dudan,0)+'. Las fechas de la gráfica filtran la serie y los eventos, sin recalcular las tarjetas.'
+ $('title').innerText=etiquetas[v][0]+' · '+etiquetas[v][1]+(c===6004?' · UTC':'')
  inicio=(Date.parse($('start').value)-origen)/3600000
  fin=(Date.parse($('end').value)-origen+dia)/3600000
  if(!(inicio>=0&&fin<=3624&&inicio<fin)){serie=[];$('cursor').innerText='Elige un rango válido dentro de los cinco meses.'}
  else serie=D.series[v].slice(inicio,fin)
  let modelo=D.modelos.find(m=>m.variable===v&&m.elegido)
- $('future').hidden=!modelo||fin<=2904
- $('note').innerText=etiquetas[v][2]+' horaria · '+(c===6004?'UTC':'reloj del archivo')+'. '+(modelo?'Pronóstico retrospectivo en abril · '+modelo.modelo.replaceAll('_',' ')+'. Cobertura observada '+fmt(modelo.cobertura90*100,1)+' % en '+modelo.horas_abril+' horas comparables.':'Variable sin pronóstico.')+(v==='p1'?' La referencia de 0 mm omite las 64 horas con lluvia. No usar para alertas.':'')
+ const mostrarBanda=modelo && serie.some(a=>a[6]!=null)
+ $('future').hidden=$('precision').hidden=!mostrarBanda
+ $('madLabel').hidden=!['nivel','vv','t','radiacion','p1'].includes(v)
+ $('save').disabled=!serie.length
+ $('note').innerText=etiquetas[v][2]+' horaria · '+(c===6004?'UTC':'reloj del archivo')+'. '+(mostrarBanda?'Pronóstico retrospectivo en abril · '+(({arboles:'árboles',sin_lluvia:'referencia de 0 mm',arx:'autorregresión',dos_partes:'dos partes',media_semanal:'media semanal'})[modelo.modelo]||modelo.modelo)+'. Cobertura observada '+fmt(modelo.cobertura90*100,1)+' % en '+modelo.n_banda+' horas de abril.':modelo?'El pronóstico se muestra en abril.':v==='pr'?'Eje vertical ajustado al rango de presión. Sin pronóstico.':'Variable sin pronóstico.')
+ if(mostrarBanda){
+   const grupos=D.calibracion.filter(a=>a.variable===v)
+   const mojadas=grupos.find(a=>a.grupo==='lluvia observada')
+   if(mojadas)$('note').innerText+=' La banda solo cubrió '+mojadas.cubiertas+' de '+mojadas.n_banda+' horas con lluvia. No usar para alertas.'
+   $('resumenB').innerText='Abril completo. La banda usa los errores de los 28 días anteriores. El 90 % es una meta. El ancho indica la separación media entre límites. P90 es el percentil 90 de los cambios absolutos de diciembre y enero.'
+   $('bandas').innerHTML='<table><tr><th>Condición</th><th>Dentro / horas</th><th>Cobertura</th><th>Ancho ('+etiquetas[v][1]+')</th></tr>'+grupos.map(a=>'<tr><td>'+a.grupo+'</td><td>'+a.cubiertas+' / '+a.n_banda+'</td><td>'+fmt(a.cobertura90*100,1)+' %</td><td>'+fmt(a.ancho,3)+'</td></tr>').join('')+'</table>'
+ }
  limite=6;grafica();eventos()
 }
 function base(id,min,max,labels){
@@ -63,15 +78,16 @@ function base(id,min,max,labels){
 }
 function grafica(){
  const n=serie.length
- if(!n){$('serie').width=1;return}
+ if(!n){$('serie').width=1;$('serie').onpointermove=null;return}
  const nums=serie.flatMap(a=>[a[0],a[6],a[7]]).filter(a=>a!=null)
- const min=Math.min(0,...nums),max=Math.max(1,...nums)*1.04
+ const min=v==='pr'&&nums.length?Math.floor(Math.min(...nums))-1:Math.min(0,...nums),max=v.startsWith('dv')?360:v==='pr'&&nums.length?Math.ceil(Math.max(...nums))+1:Math.max(1,...nums)*1.04
  const ticks=$('serie').clientWidth<520?3:6
  const {g,x,y,w,h}=base('serie',min,max,Array.from({length:ticks},(_,i)=>fecha(inicio+Math.floor((n-1)*i/(ticks-1))).slice(5,n<=48?13:10)))
  const paso=(w-65)/n, X=i=>x((i+.5)/n),lluvia=['p1','p2','p'].includes(v)
  serie.forEach(([a,b,s,p,r,f,l,u],i)=>{
   if(a==null){g.fillStyle='#d6dee6';g.fillRect(x(i/n),25,Math.max(1,paso),h-52)}
   if(l!=null){g.fillStyle='#c0b9ed99';g.fillRect(x(i/n),y(u),Math.max(1,paso),y(l)-y(u))}
+  if(serie[i][9]){g.fillStyle='#40588d';g.fillRect(X(i)-1.5,23,3,3)}
   if(p){g.fillStyle='#a92b50';g.beginPath();g.moveTo(X(i),2);g.lineTo(X(i)-4,10);g.lineTo(X(i)+4,10);g.fill()}
   if(s){g.fillStyle='#aa6502';g.beginPath();g.arc(X(i),18,3,0,7);g.fill()}
  })
@@ -87,25 +103,23 @@ function grafica(){
   });g.stroke()
  }
  linea(0,'#006962');linea(5,'#5442af')
- function mostrar(i){let [a,b,s,p,r,f,l,u]=serie[i];$('cursor').textContent=fecha(inicio+i)+' · '+fmt(a)+' '+etiquetas[v][1]+' · '+b+'/60 min · SIATA '+s+' · Local '+p+(f==null?'':' · Pronóstico '+fmt(f)+' ['+fmt(l)+', '+fmt(u)+']')}
+ function mostrar(i){let [a,b,s,p,r,f,l,u]=serie[i];$('cursor').textContent=fecha(inicio+i)+' · '+fmt(a)+' '+etiquetas[v][1]+' · '+b+'/60 min · SIATA '+s+' · Local '+p+($('madLabel').hidden?'':' · MAD '+(serie[i][9]??'sin base'))+(f==null?'':' · Pronóstico '+fmt(f)+' ['+fmt(l)+', '+fmt(u)+']')}
  mostrar(n-1)
  $('serie').onpointermove=e=>mostrar(Math.max(0,Math.min(n-1,Math.floor((e.offsetX-50)/paso))))
 }
 function eventos(){
- const tipo=$('filter').value,prior=$('severity').value,filas=[]
- serie.forEach(([z,b,s,p,r],i)=>{
-  if(!(z==null||p||s)||tipo==='hueco'&&z!=null||tipo==='local'&&!p||tipo==='siata'&&!s)return
-  const alta=z==null||r?.includes('RANGO'),nivel=alta?'Alta':'Media'
+ const filtro=$('filter').value,prior=$('severity').value,hipotesis=$('tipo').value,filas=[]
+ serie.forEach(([z,b,s,p,r,f,l,u,pares,mad,cod,hip,evid,nivel],i)=>{
+  if(!hip || hipotesis && hipotesis!==hip || filtro==='hueco'&&z!=null || filtro==='local'&&!p || filtro==='siata'&&!s || filtro==='mad'&&!mad)return
   if(prior!=='Toda prioridad'&&prior!==nivel)return
-  let hip=z==null?'Comunicación o lectura incompleta':r?.includes('RANGO')?'Escala o evento extremo':r?.includes('NEGATIVO')?'Referencia o nivel bajo':r?.includes('ESCALON')?'Sensor o cambio físico':'Sensor o evento físico'
-  const motivo=[z==null?b+'/60 min':null,r,s?'SIATA · '+s+' min':null].filter(Boolean).join(' · ')
-  filas.push('<tr><td>'+fecha(inicio+i)+'</td><td>'+hip+'</td><td>'+motivo+'</td><td><b class="pill '+(alta?'bad':'warn')+'">'+nivel+'</b></td></tr>')
+  const motivo=[z==null?b+'/60 min':null,r,s?'SIATA '+cod+' ('+s+' min)':null,mad?'MAD ('+mad+' min)':null].filter(Boolean).join(' · ')
+  filas.push('<tr><td>'+fecha(inicio+i)+'</td><td><b>'+hip+'</b><br>'+evid+'</td><td>'+(motivo||'Contraste de variables')+'</td><td><b class="pill '+(nivel==='Alta'?'bad':'warn')+'">'+nivel+'</b></td></tr>')
  })
  $('events').innerHTML=filas.slice(0,limite).join('');$('count').innerText=filas.length+' horas en el rango · '+Math.min(limite,filas.length)+' visibles';$('more').hidden=filas.length<=limite
 }
 function relacion(){
  const a=D.rezagos.filter(x=>x.serie===$('lag').value&&x.mes===0)
- const {g,x,y}=base('corr',-.25,.25,['0','30','60','90','120','150','180 min'])
+ const {g,x,y}=base('corr',-.25,.25,$('corr').clientWidth<520?['0','60','120','180 min']:['0','30','60','90','120','150','180 min'])
  g.strokeStyle='#006962';g.lineWidth=2;g.beginPath();a.forEach((r,i)=>g.lineTo(x(i/36),y(r.rho)));g.stroke()
  let top=a.reduce((b,r)=>r.rho>b.rho?r:b)
  $('desc').innerText='Máximo ρ = '+fmt(top.rho,3)+' a '+top.rezago_min+' min · '+top.pares+' pares. Asociación exploratoria, sin inferir causalidad.'
@@ -119,9 +133,9 @@ async function iniciar(){
  $('start').value=m+'-01';let t=new Date(m+'-01');t.setUTCMonth(t.getUTCMonth()+1,0);$('end').value=t.toISOString().slice(0,10);actualizar()}
  $('all').onclick=()=>{$('start').value='2025-12-01';$('end').value='2026-04-30';$('period').value='Periodo';actualizar()}
  for(let id of ['variable','start','end'])$(id).onchange=actualizar
- $('filter').onchange=$('severity').onchange=()=>{limite=6;eventos()}
+ $('filter').onchange=$('tipo').onchange=$('severity').onchange=()=>{limite=6;eventos()}
  $('more').onclick=()=>{limite+=30;eventos()};$('lag').onchange=relacion
- $('save').onclick=()=>{let texto=['hora,estacion,variable,valor,minutos,siata,propia,regla,pronostico,inferior,superior,pares',...serie.map((a,i)=>[fecha(inicio+i),c,v,...a].join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv'}));a.download='serie_'+c+'_'+v+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ $('save').onclick=()=>{let texto=['hora,estacion,variable,valor,minutos,siata,propia,regla,pronostico,inferior,superior,pares,mad,codigos,tipo,evidencia,prioridad',...serie.map((a,i)=>[fecha(inicio+i),c,v,...a].map(z=>typeof z==='string'?'"'+z.replaceAll('"','""')+'"':z).join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv'}));a.download='serie_'+c+'_'+v+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
  elegir(803);relacion();window.onresize=()=>{grafica();relacion()}
 }
 iniciar()

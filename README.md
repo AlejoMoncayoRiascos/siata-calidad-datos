@@ -8,25 +8,31 @@ Abre **Explorar el tablero** para cambiar de estación y consultar los eventos. 
 
 ## Resumen ejecutivo
 
-1. **Revisar el nivel de la 803 antes de descartar extremos.** Las reglas señalan 1 965 minutos y coinciden con SIATA en 1 593. Otros 24 641 están objetados solo por SIATA. Recomiendo contrastar con la mira, bitácoras y reglas vigentes. [Evidencia](docs/contraste_803.md)
-2. **Investigar interrupciones por duración.** La radiación de la 6004 presenta un hueco de 1 752 minutos consecutivos. La 35 tiene todas las filas, pero siete lecturas de lluvia son centinelas. Revisaría primero el incidente prolongado y conservaría los faltantes sin rellenar con cero. [Episodios](resultados/huecos.csv)
-3. **Evaluar los pronósticos en las horas de interés.** En abril el pronóstico constante de cero lluvia tiene el menor error absoluto medio entre las alternativas ensayadas, pero omite las 64 horas con lluvia. No lo usaría para emitir avisos. [Comparación](resultados/modelos.csv)
+**Recomiendo revisar primero la medición de lluvia y la referencia de nivel.** Conservaría los extremos mientras se contrastan con evidencia de campo. Las alertas del tablero orientan la revisión del dato.
 
-![Captura del explorador de las cuatro estaciones con el nivel de la 803](tablero/vista_803.png)
+1. **Instrumentación · lluvia.** Dos estaciones con las mismas coordenadas de catálogo acumulan 268,60 y 846,84 mm en los mismos minutos. Aun con la mejor etiqueta de ambas, la 367 registra apenas el 31,9 % de p1 de la 35. Verificar conversión, reloj y montaje antes de usar una como respaldo. [Comparación mensual](resultados/lluvia_comun.csv)
+2. **Hidrología · nivel.** El promedio de las medianas horarias de diciembre en la 803 pasa de 20,18 a 2,66 cm al excluir los códigos 151 y 251 y volver a exigir horas completas. La aparente caída hacia abril depende del filtro. Verificar la referencia del cauce y los registros de mantenimiento. [Sensibilidad](resultados/nivel_mensual.csv)
+3. **Operación · pronóstico.** La banda de la referencia de cero lluvia incluyó 658 de 720 horas de abril, pero solo 2 de las 64 con lluvia. Para avisos, evaluar por separado la probabilidad y la cantidad de lluvia antes de fijar umbrales. [Resultados y límites](docs/analisis.md)
+
+[![Nivel de la 803, disponibilidad e intervalo de una hora en abril](tablero/vista_803.png)](https://alejomoncayoriascos.github.io/siata-calidad-datos/tablero/salud.html)
+
+*El 14 de abril, la 803 perdió 10 minutos seguidos en la hora de las 12. El 99,977 % de cobertura mensual oculta esa interrupción. [Detalle horario](resultados/horas.csv)*
+
+![Cobertura en horas secas, lluviosas y tras una hora con lluvia](tablero/vista_lluvia.png)
 
 ## Recorrido de la prueba
 
 | Parte 1 | Aplicación en la Parte 2 |
 | --- | --- |
 | [1.1–1.2 · Calidad y capas](parte1/01_calidad.md) | A · [Perfil de las cuatro estaciones](resultados/perfil.csv) |
-| [1.3–1.4 · Tres indicadores y cálculo](parte1/02_indicadores.md) | B y F · [Series, pronósticos y tablero](docs/analisis.md) |
-| [1.5–1.6 · Normas y controles](parte1/03_estandares.md) | C y D · [Anomalías](docs/contraste_803.md) y [relaciones](resultados/rezagos.csv) |
+| [1.3–1.4 · Tres indicadores y cálculo](parte1/02_indicadores.md) | B · [Pronósticos](resultados/modelos.csv) y [calibración](resultados/calibracion.csv) |
+| [1.5–1.6 · Normas y controles](parte1/03_estandares.md) | C y D · [Anomalías](docs/contraste_803.md) y [contrastes](resultados/contrastes.json) |
 | [1.7–1.8 · Arquitectura y Git](parte1/04_arquitectura.md) | E · [Producción](docs/produccion.md) y pruebas automáticas |
 | [1.9 · Auditoría](parte1/05_auditoria.md) y [1.10–1.12 · Alertas y referentes](parte1/06_alertas.md) | F · [Boceto](tablero/boceto.md), límites y trazabilidad |
 
 ## Cómo ejecutarlo
 
-Para abrir el tablero desde la raíz, ejecutar `python reproducir.py --abrir`. Para estudiar el análisis, abrir `revision.ipynb` con Jupyter o VS Code. El ejemplo de la sección C permite cambiar una sola regla.
+Para abrir el tablero desde la raíz, ejecutar `python reproducir.py --abrir`. Para estudiar el análisis, abrir `revision.ipynb` con Jupyter o VS Code. El ejemplo de C permite cambiar el corte de nivel sin alterar los resultados publicados.
 
 Para regenerar todo, usar Python 3.12, instalar `python -m pip install -r requirements.txt` y guardar sin modificar los cuatro originales en `data/raw/`. Mantener el nombre entregado por el evaluador.
 
@@ -39,6 +45,6 @@ Para regenerar todo, usar Python 3.12, instalar `python -m pip install -r requir
 python reproducir.py
 ```
 
-El comando ejecuta las pruebas, calcula las tablas, prepara la carpeta local `PowerBI/` y actualiza el HTML. Para ejecutar solo pruebas usa `python -m unittest`. El [modelo de consumo opcional](docs/consumo_power_bi.md) usa agregados. Los CSV originales, el listado de contraste particular y las conexiones empresariales quedan fuera del repositorio.
+El comando ejecuta las pruebas, calcula las tablas de los cuatro CSV, prepara la carpeta local `PowerBI/` y actualiza el HTML. La [auditoría externa 1.9](parte1/05_auditoria.md) se reproduce aparte con `python -m src.portal` y acceso al portal. Las capturas documentan la vista de entrega. Para ejecutar solo pruebas usa `python -m unittest`. El [modelo de consumo opcional](docs/consumo_power_bi.md) usa agregados. Los CSV originales, el listado de contraste particular y las conexiones empresariales quedan fuera del repositorio.
 
 **Alcance.** Es un prototipo retrospectivo con reglas provisionales. La causa física de cada señal requiere corroboración. La clasificación es orientativa. Power BI Desktop, la nube y la operación en vivo quedan fuera de la ejecución probada.

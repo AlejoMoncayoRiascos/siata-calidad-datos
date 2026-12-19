@@ -1,6 +1,7 @@
 """HTML autónomo. Las únicas entradas son tablas derivadas de la prueba."""
 import base64
 import gzip
+from io import BytesIO
 import json
 from pathlib import Path
 import pandas as pd
@@ -22,8 +23,14 @@ def generar():
         m.loc[i,'e1'] = max(j.estado, key=nivel.get)
         m.loc[i,'criticas'] = (j.estado == 'crítico').sum()
         m.loc[i,'horas'] = len(j)
+        peor = j[j.estado == m.loc[i,'e1']]
+        m.loc[i,'motivos'] = ', '.join(sorted(set(
+            k for x in peor.causa.dropna() for k in x.split('+'))))
+        m.loc[i,'racha'] = j.I1b_min.max()
+        m.loc[i,'sin_contexto'] = j.contexto_incierto.sum()
     series = {}
-    campos = ['valor','minutos','siata','propia','regla','pronostico','inferior','superior','pares']
+    campos = ['valor','minutos','siata','propia','regla','pronostico','inferior','superior','pares',
+              'mad','codigos','tipo','evidencia','prioridad']
     calendario = pd.date_range('2025-12-01','2026-05-01',freq='h',inclusive='left')
     for v, g in s.groupby('variable'):
         if not pd.DatetimeIndex(g.hora).equals(calendario):
@@ -33,9 +40,12 @@ def generar():
         return json.loads(pd.read_csv(base/nombre).to_json(orient='records'))
     datos = dict(series=series, indicadores=json.loads(m.to_json(orient='records')),
                  rezagos=filas('rezagos.csv'), modelos=filas('modelos.csv'),
-                 limites=CORTES, codigos=DICC)
+                 limites=CORTES, codigos=DICC, calibracion=filas('calibracion.csv'))
     raw = json.dumps(datos,ensure_ascii=False,separators=(',',':')).encode()
-    carga = base64.b64encode(gzip.compress(raw,mtime=0)).decode()
+    buffer = BytesIO()
+    with gzip.GzipFile(fileobj=buffer, mode='wb', mtime=0, compresslevel=9) as gz:
+        gz.write(raw)
+    carga = base64.b64encode(buffer.getvalue()).decode()
     html = Path('tablero/plantilla.html').read_text(encoding='utf8')
     Path('tablero/salud.html').write_text(html.replace('__DATOS__', carga),encoding='utf8')
 

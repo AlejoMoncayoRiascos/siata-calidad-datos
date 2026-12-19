@@ -34,3 +34,7 @@ Los cambios preparados con Codex agrupan trabajo de conversaciones y archivos pr
 Pedí revisar B5 y B6 con artículos y trasladar los cambios a las demás tareas. Codex ajustó una autorregresión y árboles, separó ocurrencia y cantidad de lluvia, agregó pruebas de estacionariedad y comparó cobertura, ancho y penalización por fallos. Los artículos orientan el método. La ventana, los parámetros y las recomendaciones son propuestas para estos datos. El diseño se amplió después de conocer resultados iniciales de abril, lo que limita la independencia de la evaluación.
 
 Se descartó interpretar la media de diciembre como evidencia de un descenso sostenido. Las medias de la revisión externa se reproducen si se permiten horas parciales entre las lecturas con códigos 1 y 2. También se corrigió el alcance de los 46 minutos de ceros de viento con 1567. Corresponden al periodo completo. El 5 de marzo hubo 27. La clasificación horaria propone hipótesis de revisión, sin afirmar una falla confirmada.
+
+## Publicación y revisión del tablero
+
+Al comprobar que el repositorio mostraba el HTML como código, activé Pages. El asistente enlazó la versión interactiva desde el README, incorporó los tipos de evento, las bandas por condición y las capturas. La versión se probó con Chromium en dos anchos de pantalla. La dirección del viento usa una escala de 0° a 360° y la lluvia se representa con barras. La radiación conserva UTC porque los otros relojes necesitan confirmación.
