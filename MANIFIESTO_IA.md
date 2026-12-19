@@ -28,3 +28,9 @@ Abrí el HTML, probé la interacción, observé que GitHub mostraba el código a
 ## Qué significa el historial
 
 Los cambios preparados con Codex agrupan trabajo de conversaciones y archivos previos. La hora y la cuenta de un commit identifican su incorporación a GitHub. Por sí solas no acreditan revisión manual ni horas de trabajo personal. Mantengo la responsabilidad por las decisiones que presente y por explicar sus límites en la sustentación.
+
+## Revisión de los resultados y literatura
+
+Pedí revisar B5 y B6 con artículos y trasladar los cambios a las demás tareas. Codex ajustó una autorregresión y árboles, separó ocurrencia y cantidad de lluvia, agregó pruebas de estacionariedad y comparó cobertura, ancho y penalización por fallos. Los artículos orientan el método. La ventana, los parámetros y las recomendaciones son propuestas para estos datos. El diseño se amplió después de conocer resultados iniciales de abril, lo que limita la independencia de la evaluación.
+
+Se descartó interpretar la media de diciembre como evidencia de un descenso sostenido. Las medias de la revisión externa se reproducen si se permiten horas parciales entre las lecturas con códigos 1 y 2. También se corrigió el alcance de los 46 minutos de ceros de viento con 1567. Corresponden al periodo completo. El 5 de marzo hubo 27. La clasificación horaria propone hipótesis de revisión, sin afirmar una falla confirmada.

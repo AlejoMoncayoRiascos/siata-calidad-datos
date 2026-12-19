@@ -4,6 +4,8 @@ import numpy as np
 import json
 import pandas as pd
 
+from .eventos import clasificar, comparar
+from .pronostico import evaluar, estacionariedad
 from .reglas import INDICE, REDES, leer
 from .indicadores import minutos
 from .nivel import condiciones, motivo
@@ -35,62 +37,21 @@ def agregar(x, variable):
     return y.where(horas.count() == 60)
 
 
-def pronosticos(y, variable):
-    """Para la hora t solo se permite observar hasta t-1."""
-    dias = pd.concat([y.shift(24 * k) for k in range(1, 8)], axis=1)
-    semanal = dias.mean(axis=1).where(dias.count(axis=1) >= 4)
-    modelos = pd.DataFrame({'persistencia': y.shift(1), 'ayer': y.shift(24),
-                            'media_semanal': semanal})
-    if variable == 'p1':
-        modelos['sin_lluvia'] = 0.
-    return modelos
-
-
-def evaluar(y, variable):
-    candidatos = pronosticos(y, variable)
-    # Comparación en las mismas horas. Selección en febrero, prueba intacta en abril.
-    errores = candidatos.sub(y, axis=0)
-    comunes = errores.dropna()
-    eleccion = comunes.loc['2026-02'].abs().mean().idxmin()
-    escala = y.loc[:'2026-01'].diff().abs().mean()
-    metricas = []
-    elegido = pd.DataFrame(index=y.index)
-    for nombre in candidatos:
-        pred = candidatos[nombre]
-        radio = errores[nombre].abs().shift(1).rolling(28 * 24, min_periods=100).quantile(.90)
-        inferior = pred - radio
-        if variable == 'p1':
-            inferior = inferior.clip(lower=0)
-        superior = pred + radio
-        if nombre == eleccion:
-            elegido = pd.DataFrame(dict(pronostico=pred, inferior=inferior, superior=superior))
-            elegido.loc[elegido.index < '2026-04-01'] = np.nan
-        abril = comunes.loc['2026-04', nombre]
-        idx = abril.index
-        observado = y.loc[idx]
-        cubre = observado.between(inferior.loc[idx], superior.loc[idx]).where(radio.loc[idx].notna())
-        metricas.append(dict(variable=variable, modelo=nombre, elegido=nombre == eleccion,
-            mae_febrero=comunes.loc['2026-02', nombre].abs().mean(), horas_abril=len(idx),
-            mae=abril.abs().mean(), rmse=np.sqrt((abril ** 2).mean()),
-            mase=abril.abs().mean() / escala if escala else np.nan,
-            cobertura90=cubre.mean(), ancho=(superior-inferior).loc[idx].mean(),
-            mae_lluvia=abril[observado > 0].abs().mean() if variable == 'p1' else np.nan,
-            horas_lluvia=(observado > 0).sum() if variable == 'p1' else np.nan))
-    return elegido, metricas
-
-
 def perfil(y):
     tendencia = y.rolling(168, center=True, min_periods=120).mean()
     residuo = y - tendencia
     ciclo = residuo.groupby(y.index.hour).transform('mean')
     resto = residuo - ciclo
-    return dict(media=y.mean(), desv=y.std(), acf1=y.autocorr(1), acf24=y.autocorr(24),
+    return dict(p90_cambio_base=y.loc[:'2026-01'].diff().abs().quantile(.9),
+                acf168_residuo=resto.autocorr(168),
+                media=y.mean(), desv=y.std(), acf1=y.autocorr(1), acf24=y.autocorr(24),
                 acf168=y.autocorr(168), acf24_residuo=resto.autocorr(24),
                 rango_ciclo=ciclo.max()-ciclo.min(), media_dic=y.loc['2025-12'].mean(),
                 media_abr=y.loc['2026-04'].mean(), ceros=int(y.eq(0).sum()))
 
 
 def ejecutar():
+    calibracion, contraste = [], []
     fichas, tablas, modelos, codigos, huecos = [], [], [], [], []
     p1 = leer(35).p1.reindex(INDICE)
     lluvia = leer(35)
@@ -136,8 +97,22 @@ def ejecutar():
                 causas = motivo(control)
                 tabla['regla'] = causas[causas.ne('')].groupby(
                     lambda t: t.floor('h')).agg(lambda z: ' + '.join(sorted(set(z)))).reindex(y.index).fillna('')
+            q = d.calidad.copy()
+            q.index = q.index.floor('min')
+            q = q[~q.index.duplicated(keep=False)].reindex(INDICE)
+            q = q[m.siata.fillna(False)]
+            horas_q = q.groupby(q.index.floor('h')).agg(
+                lambda g: '/'.join(str(int(k)) for k in sorted(g.unique())))
+            tabla['codigos'] = horas_q.reindex(y.index, fill_value='')
+            tabla['mad'] = pd.Series(pd.NA, index=y.index, dtype='Int64')
+            if v in (*OBJETIVOS, 'vv'):
+                mad, comparaciones = comparar(x,m,control)
+                tabla['mad'] = mad.astype('Int64')
+                contraste.extend(dict(variable=v,**r) for r in comparaciones)
+            clasificar(tabla, v, base, p1)
             if v in OBJETIVOS:
-                pred, metricas = evaluar(y, v)
+                pred, metricas, cortes = evaluar(y, v)
+                calibracion.extend(cortes)
                 modelos.extend(metricas)
                 tabla = tabla.join(pred)
             tablas.append(tabla)
@@ -147,12 +122,15 @@ def ejecutar():
                 pasos_irregulares=irregulares, minutos_presentes=m.presente.sum(),
                 minutos_utiles=x.count(), min=x.min(), p05=x.quantile(.05), mediana=x.median(),
                 p95=x.quantile(.95), max=x.max(), horas=y.count(),
+                **(estacionariedad(y) if v in OBJETIVOS else {}),
                 **(perfil(y) if v not in DIRECCION else {})))
     segmentos = pd.DataFrame(huecos)
     segmentos.groupby(['estacion','variable','mes','hora_inicio','duracion_min']).size().rename(
         'episodios').to_csv(OUT/'huecos.csv')
     series = pd.concat(tablas).rename_axis('hora').reset_index()
-    for nombre, datos in [('series', series), ('perfil', fichas), ('modelos', modelos), ('codigos', codigos)]:
+    for nombre, datos in [('series', series), ('perfil', fichas), ('modelos', modelos),
+                          ('calibracion', calibracion),
+                          ('metodos', contraste), ('codigos', codigos)]:
         pd.DataFrame(datos).to_csv(OUT / (nombre+'.csv'), index=False, float_format='%.6f')
 
 

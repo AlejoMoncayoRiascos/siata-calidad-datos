@@ -57,6 +57,8 @@ Supongamos que el sensor mide y transmite **25 °C**. Por error, una transformac
 
 *La demora, los minutos faltantes y el umbral de temperatura son ejemplos hipotéticos. La línea de tiempo se elaboró con apoyo de IA para ilustrar el primer caso.*
 
+**Contraste real.** Las estaciones 367 y 35 comparten coordenadas en el catálogo. En los mismos minutos la primera acumula apenas el 31,72 % de la lluvia de p1. Ambas series son plausibles. Antes de sustituir una por otra revisaría unidad, montaje, reloj y calibración. [Cálculo sobre pares y contraste con código 1](../resultados/lluvia_comun.csv).
+
 ## Fuentes
 
 1. Gobierno del Reino Unido. [The Government Data Quality Framework](https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework#core-data-quality-dimensions), sección «Core data quality dimensions». La tabla resume tres dimensiones de DAMA UK y propone cómo aplicarlas al caso.

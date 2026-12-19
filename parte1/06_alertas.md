@@ -9,7 +9,9 @@ La [iniciativa de Naciones Unidas y la OMM](https://wmo.int/es/site/frontline-of
 | Difusión y comunicación | También es directa. El aviso debe indicar lugar, vigencia, evidencia y limitaciones para que un dato viejo no se lea como actual. |
 | Preparación y respuesta | El tiempo útil de reacción depende de toda la cadena. Los simulacros permiten contrastar si el aviso se entendió y llegó a tiempo. |
 
-**Ejemplo hipotético, estación 803.** Una lectura artificialmente alta podría disparar una falsa alarma. Si se elimina una subida real por parecer un salto instrumental, puede omitirse la alerta. Si la confirmación llega después del pico, la población pierde tiempo de respuesta. La repetición de cualquiera de estos fallos erosiona la confianza. Conservaría el extremo y solicitaría corroboración en paralelo con el protocolo operativo.
+**[Episodio observado en la 803](../resultados/contrastes.json).** El 14 de marzo, de 06:47 a 11:41, hubo 295 minutos por encima de 300 cm con código 151. Los dos canales de la estación 35 registraron cero lluvia ese día. Preservaría la señal y pediría contraste con la mira y lluvia espacial. No hay constancia de lo que hizo el centro de operación.
+
+**Consecuencias posibles.** Una lectura artificialmente alta podría disparar una falsa alarma. Si se elimina una subida real por parecer un salto instrumental, puede omitirse la alerta. Si la confirmación llega después del pico, la población pierde tiempo de respuesta. La repetición de cualquiera de estos fallos erosiona la confianza. Conservaría el extremo y solicitaría corroboración en paralelo con el protocolo operativo.
 
 **Dos indicadores de alerta, distintos de la calidad de una fila.** Para cada zona y tipo de amenaza acordaría de antemano ventana de asociación, plazo útil y catálogo independiente de eventos. Uniría avisos repetidos del mismo episodio.
 

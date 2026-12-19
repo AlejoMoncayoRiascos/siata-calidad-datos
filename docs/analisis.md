@@ -1,62 +1,136 @@
-# Parte 2 · De la observación a la decisión
+# Parte 2 · Qué puede decidirse con estas observaciones
 
-[Abrir cuaderno](../revision.ipynb) · [Código del análisis horario](../src/series.py) · [Tablero](../tablero/salud.html)
+[Tablero](https://alejomoncayoriascos.github.io/siata-calidad-datos/tablero/salud.html) · [Cuaderno](../revision.ipynb) · [Perfiles](../resultados/perfil.csv) · [Pronósticos](../resultados/modelos.csv) · [Calibración](../resultados/calibracion.csv)
 
-## A · ¿Qué recibimos?
+## A · Diagnóstico y prioridades
 
-[Perfil por variable](../resultados/perfil.csv) · [Códigos y distribución de valores](../resultados/codigos.csv) · [Huecos por mes y hora de inicio](../resultados/huecos.csv) · [Controles físicos](../resultados/reglas.json)
+El periodo comprende 217 440 minutos esperados por serie. Los cuatro archivos están ordenados y tienen claves exactas únicas. En la 6004 dos instantes distintos ocupan el mismo minuto. Cuenta una presencia para I1 y se excluyen ambas lecturas del agregado. Los centinelas −999 en lluvia y meteorología y −9999 en radiación quedan como faltantes. No identifiqué centinela en nivel.
 
-El código y la marca original identifican cada fila. Los archivos están ordenados y sin marcas exactas duplicadas. La 6004 presenta dos lecturas en un minuto. Para I1 basta constatar presencia. Para agregar se excluyen ambas hasta resolver la colisión. Los huecos cuentan minutos sin valor sobre la malla, conservando la duración completa si cruzan de hora. Su agrupación corresponde al inicio. Se excluye −999 en lluvia y meteorología, y −9999 en radiación. El nivel no tiene centinela identificado. La hora de radiación es UTC. En los demás casos se conserva el reloj del archivo.
+| Serie | Filas | Minutos con valor único | Huecos de valor | Mayor hueco | Horas completas |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 35 · p1 | 217 440 | 217 433 | 6 | 2 min | 3 620 |
+| 367 · temperatura | 217 397 | 217 397 | 22 | 4 min | 3 606 |
+| 803 · nivel | 217 318 | 217 318 | 20 | 35 min | 3 609 |
+| 6004 · radiación | 214 824 | 214 822 | 207 | 1 752 min | 3 503 |
 
-| Prioridad | Hallazgo | Impacto y acción |
+[Perfil de las doce variables](../resultados/perfil.csv) · [Distribuciones por código](../resultados/codigos.csv) · [Rachas según mes y hora de inicio](../resultados/huecos.csv) · [Controles físicos](../resultados/reglas.json). Un hueco que cruza horas cuenta una vez y mantiene su duración. La estadística angular del perfil describe la codificación. En la agregación se usa la media circular.
+
+| Prioridad y hallazgo | Impacto | Primera acción |
 | --- | --- | --- |
-| Alta · 803 | 20 huecos de nivel, máximo de 35 minutos | Una creciente puede quedar sin seguimiento. Contrastar con bitácora y referencia de campo. |
-| Alta · 6004 | 207 huecos, máximo de 1 752 minutos | Se pierde más de un ciclo diario. Revisar telemetría y separar indisponibilidad de noche real. |
-| Media · 35 | Seis huecos en p1, siete minutos en total | Evitar sumas negativas y publicar cobertura del acumulado. |
-| Media · 367 | Temperatura con 22 huecos, máximo de cuatro minutos | Marcar horas incompletas antes de estimar el ciclo. |
+| 1 · [Lluvia](../resultados/lluvia_comun.csv). La 367 acumula 31,72 % de p1 en minutos comunes. | Sustituir un canal por otro altera el acumulado y el contexto de alerta. | Instrumentación debe comprobar unidades, factor de conversión y montaje antes de combinar. |
+| 2 · [Nivel](../resultados/nivel_mensual.csv). En diciembre hay 1 662 minutos sobre 240 cm, corte descriptivo. | La media aparente queda dominada por datos cuestionados. | Hidrología debe contrastar la referencia y preservar los extremos. |
+| 3 · [Radiación](../resultados/huecos.csv). Faltan 1 752 minutos seguidos. | Se pierde más de un ciclo diario. | Telemetría debe cotejar el registrador y recuperar el lote si existe. |
+| 4 · [Viento](../resultados/contrastes.json). El 5 de marzo coexisten un pico y 27 minutos con cuatro ceros y código 1567. | Filtrar todo el episodio borraría una posible ráfaga. | Separar el pico de las rachas de ceros y solicitar diagnóstico del anemómetro. |
 
-Las [reglas de rango, persistencia, coherencia y salto](../parte1/03_estandares.md) se aplican antes de interpretar la distribución. Los códigos tienen alcance por red y variable según el [diccionario](diccionario.json). En el perfil, los cuantiles de dirección son solo descriptivos de la codificación angular. En el tablero se usa media circular no ponderada y puntos separados para no unir 359° con 1° a través del sur.
+### Nivel 803 · Cuánto cambia el resultado al filtrar
 
-## B · ¿Qué se puede anticipar con una hora de antelación?
+Cada celda es el promedio mensual de medianas horarias en cm. La cifra entre paréntesis es el número de horas incluidas. La última columna es un análisis de sensibilidad que admite desde un minuto con código 1 o 2.
 
-Se eligió nivel por el riesgo operativo, p1 por la intermitencia, temperatura por su ciclo diario y radiación por la alternancia día y noche. Se exige una malla completa de 60 mediciones por hora. Se suma lluvia, se usa mediana de nivel y media de temperatura y radiación. La mediana atenúa picos y nunca sustituye la revisión a resolución de minuto. No se imputan huecos. Se mantienen valores cuestionados con sus banderas para evaluar la señal publicada. Los errores pueden reflejar anomalías instrumentales.
+| Mes | Serie recibida, 60/60 | Sin 151 ni 251, 60/60 | Solo 1 y 2, 60/60 | Solo 1 y 2, admite parciales |
+| --- | ---: | ---: | ---: | ---: |
+| Dic | 20,18 (741) | 2,66 (664) | 2,68 (231) | 2,69 (680) |
+| Ene | 2,67 (741) | 2,66 (727) | 2,45 (333) | 2,57 (744) |
+| Feb | 2,94 (671) | 2,95 (668) | 2,40 (231) | 2,81 (672) |
+| Mar | 13,48 (737) | 3,07 (642) | 2,86 (317) | 3,14 (692) |
+| Abr | 3,03 (719) | 3,03 (698) | 3,19 (326) | 3,06 (720) |
 
-**Exploración retrospectiva.** Se separa tendencia con media centrada de siete días, con al menos 120 horas disponibles. Sobre el residuo se estima la media por hora del día y se resta para obtener el componente irregular. Esta descomposición no entra al pronóstico. El [perfil](../resultados/perfil.csv) informa autocorrelaciones a 1, 24 y 168 horas, cambio en el ciclo y medias por extremo del periodo. La autocorrelación diaria de temperatura baja de 0,825 a 0,158 y la de radiación de 0,868 a 0,149 tras retirar tendencia y ciclo. La correlación semanal de temperatura, 0,718, también recoge el ciclo de 24 horas. En nivel la media pasa de 20,18 cm en diciembre a 3,03 en abril. No asumiría estacionariedad ni inferiría una tendencia climática con cinco meses. Los ceros de la lluvia dominan su distribución.
+La caída aparente de diciembre a abril desaparece al retirar 151 y 251. Al exigir solo códigos 1 y 2 también se pierden muchas horas, posiblemente de forma selectiva. No infiero una tendencia hidrológica ni doy por falsos los picos. En diciembre, de 2 988 negativos, 2 987 tenían 1504 y uno tenía 151. Entre enero y abril hubo 7 325 negativos con código 1. [Desglose y posibles explicaciones](../parte1/negativos_803.md).
 
-**Validación.** A cada origen se predice la siguiente hora con persistencia, el mismo dato de ayer y la media de esa hora en los siete días previos, con cuatro antecedentes como mínimo. Se añade cero para lluvia. Se elige por MAE entre horas comunes de febrero y se mantiene la elección en abril. Marzo aporta historia de calibración. Son referencias simples de operación, sin ajuste con observaciones futuras. MAE y RMSE usan la unidad física. MASE divide el MAE entre el cambio absoluto medio de horas consecutivas de diciembre y enero.
+## B · Pronóstico a una hora
 
-| Serie | Elección en febrero | Horas comunes de abril | MAE | RMSE | MASE | Cobertura nominal del 90 % |
+### B1 y B2 · Qué se predice
+
+Se pronostica la siguiente hora de la **serie recibida**, agregada localmente, incluyendo valores cuestionados con su etiqueta separada. Es una simulación retrospectiva que supone que cada hora anterior ya llegó. La fuente carece de horas de recepción. Usar la validación final de SIATA como filtro en vivo podría incorporar información posterior.
+
+[Agregación](../src/series.py). Exijo 60 minutos únicos, sin imputación. Sumo p1 por su intermitencia, uso mediana de nivel por el riesgo de picos aislados y medias de temperatura y radiación por sus ciclos diarios. La mediana puede ocultar una crecida corta, por lo que los controles de eventos usan minutos. La 6004 sigue UTC. Las demás conservan sus marcas originales.
+
+Para explorar, resto una media centrada de 168 h con al menos 120 datos y luego la media del residuo por hora del día. Esta descomposición queda fuera del ajuste. Para cada objetivo aplico [ADF](https://www.statsmodels.org/stable/generated/statsmodels.tsa.stattools.adfuller.html) y [KPSS](https://doi.org/10.1016/0304-4076(92)90104-Y) con constante y 24 rezagos sobre el mayor tramo continuo de la serie original agregada. Así evito conectar observaciones separadas por huecos.
+
+| Variable | Correlación a 24 h antes → residual | A 168 h antes → residual | Tramo (h) | p ADF | p KPSS |
+| --- | --- | --- | ---: | ---: | ---: |
+| Nivel | 0,420 → 0,271 | −0,015 → −0,053 | 693 | 0,015 | ≥0,10 |
+| Lluvia | 0,029 → 0,002 | 0,009 → −0,005 | 1 826 | <0,001 | ≥0,10 |
+| Temperatura | 0,825 → 0,158 | 0,718 → −0,015 | 868 | 0,052 | ≥0,10 |
+| Radiación | 0,868 → 0,149 | 0,832 → −0,030 | 245 | 0,135 | ≥0,10 |
+
+Al 5 %, ADF rechaza raíz unitaria en nivel y lluvia. KPSS no rechaza la hipótesis de media constante en los cuatro tramos. El 0,10 es el borde de su tabla. En temperatura y radiación el diagnóstico es inconcluso. La señal a una semana se debilita al eliminar tendencia y ciclo diario. Los tramos tienen duraciones diferentes y cinco meses no identifican un ciclo anual.
+
+### B3 y B4 · Cómo se evita mirar el futuro
+
+[Implementación](../src/pronostico.py) · [Pruebas de causalidad temporal](../tests/test_series.py) · [Todos los resultados](../resultados/modelos.csv).
+
+1. Se comparan persistencia, mismo valor del día anterior y media de la misma hora de los siete días previos con al menos cuatro antecedentes. Se añade cero para lluvia.
+2. Ajusto una autorregresión lineal por mínimos cuadrados con constante, rezagos de 1 y 24 h, seno y coseno de la hora. Los [árboles con potenciación por gradiente](https://doi.org/10.1214/aos/1013203451) reciben los mismos predictores. Uso pérdida absoluta, 80 iteraciones, tasa 0,06, siete hojas como máximo, mínimo 15 registros por hoja y semilla 35. Son decisiones del ensayo, sin búsqueda de hiperparámetros en abril.
+3. Para lluvia separo probabilidad de ocurrencia y cantidad positiva con clasificador y regresión gamma de árboles. Su producto estima la media, mientras que el MAE favorece la mediana. La estructura se inspira en [Sloughter et al. (2007)](https://doi.org/10.1175/MWR3441.1). Aquí se dispone de rezagos locales y se usan árboles en lugar del ensamble meteorológico del artículo.
+4. [Origen móvil](https://doi.org/10.1016/S0169-2070%2800%2900065-0) cada hora. Reajusto al comenzar febrero, marzo y abril, usando solo meses anteriores desde diciembre. Selecciono por menor MAE de febrero, uso marzo para iniciar la calibración y evalúo abril en horas comunes. Los rezagos y la banda se actualizan al avanzar el reloj. La revisión se diseñó después de conocer los resultados previos de abril, así que hace falta otro periodo para confirmar el desempeño.
+
+MAE es la media de errores absolutos. RMSE es la raíz del promedio de errores cuadrados. [MASE](https://doi.org/10.1016/j.ijforecast.2006.03.001) divide el MAE por el cambio absoluto medio entre horas contiguas de diciembre y enero. Queda indefinido si la escala es cero. La mejora contrasta el MAE con la persistencia **de abril** sobre las mismas horas.
+
+| Serie y unidad | Selección de febrero | Horas | MAE | RMSE | MASE | Mejora |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Nivel | Persistencia | 717 | 0,62 cm | 0,93 cm | 0,26 | 88,6 % |
-| Lluvia | Cero | 720 | 0,28 mm | 2,18 mm | 0,80 | 91,4 % |
-| Temperatura | Persistencia | 720 | 0,78 °C | 1,15 °C | 1,05 | 89,9 % |
-| Radiación | Media semanal por hora | 646 | 63,47 W/m² | 124,73 W/m² | 0,87 | 92,0 % |
+| Nivel, cm | Árboles | 717 | 0,592 | 0,859 | 0,250 | 5,1 % |
+| Lluvia, mm | Cero | 720 | 0,276 | 2,183 | 0,798 | 35,5 % |
+| Temperatura, °C | Árboles | 720 | 0,457 | 0,794 | 0,613 | 41,4 % |
+| Radiación, W/m² | Árboles | 646 | 48,495 | 96,617 | 0,666 | 44,3 % |
 
-[Todos los modelos y anchos de intervalo](../resultados/modelos.csv). La banda empírica usa el percentil 90 de los errores absolutos anteriores de cada modelo en 28 días, con al menos 100 errores. Se trunca a cero el límite inferior de lluvia. La cobertura global cerca del objetivo puede ocultar la falta de protección durante tormentas. El error de pronosticar cero sube a 3,11 mm en las 64 horas con lluvia. Un intervalo puede colapsar por exceso de ceros.
+### B5 · ¿Cuándo deja de proteger la banda del 90 %?
 
-Usaría persistencia de temperatura y nivel solo como referencia de corto plazo en condiciones estables. La persistencia falla ante cambios bruscos. Para radiación evaluaría por separado horas diurnas y nubosidad. Para lluvia ensayaría modelos separados para ocurrencia y cantidad y validaría por episodio antes de tomar decisiones. Ninguno está habilitado para alertas.
+Para cada modelo calculo el percentil 90 de errores absolutos previos en los últimos 28 días calendario, mínimo 100 errores. Sumo y resto ese radio. En lluvia y radiación limito a cero los pronósticos y extremos inferiores. En radiación separo 11–22 UTC de 23–10 UTC, aproximación horaria al día y la noche. El error actual entra solo en el origen siguiente. La ventana es una decisión local. Dependencia, cambios de régimen y empates impiden garantizar cobertura futura.
 
-## C · Qué hacer con una señal
+[Calibración por grupo](../resultados/calibracion.csv). La cobertura es la fracción de observaciones dentro de la banda cerrada. Para evitar premiar bandas excesivas evalúo también su ancho y la puntuación de intervalo IS90, igual al ancho más 20 veces la distancia del dato al extremo más próximo cuando queda fuera. Menor es mejor en la misma unidad. Véanse [Gneiting y Raftery (2007), ec. 43](https://sites.stat.washington.edu/people/raftery/Research/PDF/Gneiting2007jasa.pdf#page=13) y [Gneiting, Balabdaoui y Raftery (2007)](https://doi.org/10.1111/j.1467-9868.2007.00587.x).
 
-[Comparación entre reglas y MAD](contraste_803.md) · [Diagnóstico de negativos](../parte1/negativos_803.md). Con soporte común en la 803, la regla alcanza precisión 0,810 y exhaustividad 0,061 frente a etiquetas débiles. MAD obtiene 0,482 y 0,271. La regla concentra la revisión y MAD amplía la búsqueda. No miden exactitud física.
+| Selección | Dentro / evaluadas | Cobertura | Ancho medio | IS90 | Condición de mayor interés |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Nivel | 669/717 | 93,3 % | 6,13 cm | 7,25 | 14/19 tras cambios rápidos |
+| Lluvia | 658/720 | 91,4 % | 0,017 mm | 5,51 | 35/64 si llovió la hora anterior |
+| Temperatura | 651/720 | 90,4 % | 2,04 °C | 3,87 | 57/73 tras cambios rápidos |
+| Radiación | 566/646 | 87,6 % | 219,22 W/m² | 295,83 | 289/320 en franja diurna y 277/326 en nocturna |
 
-| Evidencia | Hipótesis | Verificación necesaria |
+Cambio rápido significa que el último cambio absoluto ya conocido supera el percentil 90 de diciembre y enero, 2,725 cm o 1,796 °C. Una hora de nivel carece de contexto para ese desglose. En radiación el ancho medio es 442,52 W/m² de día y 0,029 de noche. La franja nocturna resulta demasiado estrecha. En nivel la persistencia obtiene IS90 de 4,58 con ancho 2,56 cm. La ganancia puntual de los árboles tiene un costo en la incertidumbre.
+
+**La trampa de pronosticar cero.** En 673 horas la banda se reduce a un punto. Solo incluye 2 de 64 horas con lluvia observada. Esta partición retrospectiva describe fallos, sin usarla para escoger modelos, por el sesgo de condicionar al resultado que explican [Lerch et al. (2017)](https://doi.org/10.1214/16-STS588). Para ocurrencia, Brier promedia el cuadrado de la diferencia entre la probabilidad estimada y el indicador de lluvia en **todas** las horas. El modelo de dos partes obtiene 0,0628 frente a 0,0810 de la frecuencia histórica de entrenamiento. Su RMSE es 2,128 mm y su MAE 0,368 mm.
+
+### B6 · Recomendación de operación
+
+| Objetivo | Decisión para un piloto supervisado | Cuándo suspender o contrastar |
 | --- | --- | --- |
-| Falta una secuencia de marcas | Comunicación o adquisición | Acuses y registro local del equipo |
-| Un salto aislado retorna de inmediato | Falla de sensor o ruido | Señal instrumental y segunda medida |
-| Desplazamiento persistente del cero | Configuración o referencia | Nivelación, historial de firmware y mira |
-| Ascenso sostenido y evidencia independiente | Evento físico potencial | Operación, precipitación, cámaras y estaciones relacionadas |
+| Nivel | Mantener persistencia como referencia de bajo costo. Probar árboles en paralelo por la pequeña mejora puntual y peor IS90. | Tras un cambio rápido, revisar señal por minuto y consultar la mira. No usar la banda para decidir evacuaciones. |
+| Lluvia | Usar dos partes para estudiar ocurrencia y cantidad. El cero queda como control del MAE. | Validar por tormenta independiente y coste de omisiones antes de decidir umbrales. Un chubasco sin antecedente puede escapar. |
+| Temperatura | Probar árboles con respaldo de persistencia cuando falte el dato de ayer y sí esté la última hora. | Revisar cobertura tras cambios rápidos y ante cambios de sensor. |
+| Radiación | Probar árboles de día. Recalibrar noche y transiciones con posición solar. | Sin evidencia de nubosidad local, contrastar cambios abruptos. No anunciar cobertura uniforme. |
 
-Las banderas locales son de revisión. El tablero identifica horas candidatas, sin asignar una causa definitiva por hora. Conservar el extremo permite investigar una creciente que un descarte automático podría ocultar. La comparación estadística se concentra en la 803.
+Si falta la última hora, suspender el pronóstico operativo propuesto. Antes de desplegar, reproducir con tiempos reales de recepción, evaluar otro periodo y comparar por régimen el error, la cobertura y el costo de fallar. Los resultados corresponden a la señal observada, sin adjudicación física independiente.
 
-## D · ¿La lluvia de la 35 anticipa cambios de nivel en la 803?
+## C · Anomalías y decisiones
 
-En la misma estación, la [correlación de rangos de p1 y p2](../resultados/relacion_35.json) es 0,613 entre pares con calidad 1 y baja a 0,272 cuando al menos uno reporta lluvia. Los ceros compartidos influyen. Spearman permite estudiar relación monótona sin suponer linealidad y usa rangos medios para empates.
+**C1–C3.** Las [reglas de rango, salto, persistencia y coherencia](../parte1/03_estandares.md) se contrastan con el [puntaje robusto basado en la mediana y la desviación absoluta mediana (MAD)](contraste_803.md). El puntaje usa los 60 minutos anteriores. [Comparación por variable](../resultados/metodos.csv). Cada fila restringe la comparación al soporte común de los tres criterios de esa variable. Un positivo es una objeción. Precisión y exhaustividad dividen las coincidencias positivas por las alertas del método y de la referencia, respectivamente. Una celda vacía indica denominador cero.
 
-Entre estaciones se contrasta la hipótesis de que un incremento de lluvia precede a un ascenso. Se usan bloques completos de cinco minutos con calidad 1, lluvia acumulada y nivel mediano. Un rezago positivo compara lluvia con nivel posterior. La mayor correlación de 0 a 180 minutos es 0,192 a cinco minutos. Al restar de cada serie la media de su hora del día, el máximo es 0,096 a cero minutos. Con cambio de nivel, el máximo se reduce a 0,025 también a cero. [Resultados y soporte por rezago](../resultados/rezagos.csv), donde mes 0 significa periodo completo.
+- En nivel, sobre 215 527 minutos, las reglas tienen precisión 0,810 y exhaustividad 0,061 respecto a SIATA. MAD obtiene 0,482 y 0,271. Hay 7 466 minutos que solo MAD cuestiona. El [contraste de la 803](contraste_803.md) incluye las tres matrices y explica por qué I2 tiene otro denominador.
+- En viento medio, MAD coincide en 12 de 72 marcas del proveedor sobre 216 273 minutos comparables. En radiación la puntuación falta en 111 957 minutos con dato único. En lluvia apenas hay 611 comparables, por la abundancia de ventanas con MAD cero. En temperatura no hay positivos de referencia en el soporte común. No usaría el mismo detector como filtro automático en las cuatro redes.
 
-El máximo exploratorio no demuestra una respuesta de cuenca. Las observaciones tienen dependencia temporal y los relojes, la distancia y la conexión hidrológica requieren confirmación. No adoptaría cinco minutos como umbral de alerta.
+**C4.** El [clasificador por hora](../src/eventos.py) prioriza la ausencia, después los indicios específicos de la variable y finalmente alertas aisladas. La [tabla horaria](../resultados/series.csv) conserva la causa propuesta, evidencia, prioridad, códigos objetados y conteos separados de MAD, reglas y proveedor. La hipótesis orienta el primer contraste y puede cambiar. Las comparaciones con lluvia simultánea son retrospectivas.
 
-## E y F · Qué se puede usar
+| Evidencia | Hipótesis y prioridad | Acción para decidir |
+| --- | --- | --- |
+| 6004 sin lecturas durante horas completas | Posible comunicación, alta. Con cobertura parcial se investiga adquisición. | Comparar memoria del equipo con acuses. Una ausencia en el CSV admite ambas causas. |
+| 803, 14 de marzo 06:47–11:41. 295 minutos entre 315,6 y 344,3 cm con 151. La 35 reporta cero en ambos canales todo el día. | Revisar configuración, escala o referencia, alta. Una tormenta fuera del punto de medición sigue siendo posible. | Cotejar mira, distancia original, sección, lluvia espacial y mantenimiento. Conservar el episodio. |
+| 367, 5 de marzo 14:59. Viento medio de 13,47 m/s con código 1. En esa hora p y p1 suman 4,20 y 17,78 mm. | Evento físico potencial, alta. Se busca viento con código 1 sobre el percentil 99,9 de diciembre y enero y lluvia en la hora. | Corroborar con radar y estaciones vecinas. Eliminar el pico podría ocultar un temporal. |
+| 367, mismo día. En 27 de 53 minutos con 1567, las cuatro variables de viento valen cero. Hay 46 coincidencias en cinco meses. | Posible falla del sensor, media. Incluye señales de las 16 y 17 h. | Contrastar alimentación y anemómetro con calma real. El pico y los ceros pueden coexistir en una hora. |
 
-[Producción propuesta](produccion.md) · [Boceto](../tablero/boceto.md) · [Consumo en Power BI](consumo_power_bi.md). El tablero usa agregados horarios de doce variables. El pronóstico es retrospectivo en abril para una variable por archivo. En una siguiente versión validaría episodios con bitácoras independientes, añadiría seguimiento de recepción y ensayaría el modelo conectado a Power BI Desktop.
+**C5.** [Diccionario de los códigos observados](diccionario.json) y [reglas locales](../parte1/02_indicadores.md). Se separan tiempo de entrega y confiabilidad por variable. Una objeción de viento no invalida la temperatura. MAD sin base queda vacío. Las señales aisladas sin sustento diagnóstico quedan como indeterminadas. Las prioridades pertenecen al control del dato y no son alertas a la población.
+
+## D · Del mismo sitio a estaciones distintas
+
+**D1.** En la 367, con código 1, Spearman es −0,906 para temperatura y humedad y 0,863 para viento medio y máximo, con 216 712 pares. La distancia angular mínima mediana entre direcciones es 12° cuando ambas velocidades son positivas. Entre [p1 y p2](../resultados/relacion_35.json) la correlación de 0,613 cae a 0,272 si al menos un canal registra lluvia. Influyen los ceros compartidos. En las dos redes univariadas comparo [distribuciones por categoría de calidad](../resultados/codigos.csv) y autocorrelación, sin tratar los códigos como cantidades.
+
+**D2.** [Distancias y casos](../resultados/contrastes.json) calculados con [haversine](../src/contrastes.py), radio terrestre aproximado de 6 371 km. Los catálogos de [35](https://datos.siata.gov.co/api/access/datafile/86733?format=original) y [367](https://datos.siata.gov.co/api/access/datafile/81161?format=original) informan coordenadas idénticas. La [803](https://datos.siata.gov.co/api/access/datafile/86734?format=original) se ubica a 0,24 km de la 35 y la [6004](https://datos.siata.gov.co/api/access/datafile/81163?format=original) a 21,64 km de la 367. Se trata de distancias entre coordenadas declaradas. Hay que confirmar emplazamiento, sincronía y conexión hidráulica.
+
+En [217 397 minutos comunes](../resultados/lluvia_comun.csv), p registra 268,60 mm y p1 registra 846,836 mm. Con código 1 en ambas redes quedan 213 670 pares y la razón pasa de 31,72 % a 31,91 %. La diferencia persiste en los cinco meses. Asumo incrementos en mm por minuto según las guías [108](https://datos.siata.gov.co/api/access/datafile/75416) y [107](https://datos.siata.gov.co/api/access/datafile/78214). Verificaría resolución, acumulación, reloj y calibración antes de inferir un factor de corrección.
+
+**D3–D5.** La hipótesis exploratoria es que tras un bloque con lluvia en la 35 aumenta la frecuencia de ascensos en la 803. Comparo bloques consecutivos de cinco minutos completos y código 1 en los valores utilizados. Sumo p1 y calculo la mediana del nivel. La proporción con aumento de nivel al bloque siguiente, redondeando el cambio a 0,1 cm, es 484/1 053 (46,0 %) con lluvia y 12 151/28 536 (42,6 %) sin lluvia. El cambio mediano es cero en ambos grupos.
+
+Uso Spearman por su sensibilidad a asociaciones monótonas y menor dependencia de la magnitud de extremos, con rangos medios en empates. Un [rezago positivo](../resultados/rezagos.csv) compara lluvia con nivel posterior. El máximo de 0 a 180 minutos es 0,192 a cinco minutos. Al restar a cada serie su media por hora del día, queda 0,096 a cero minutos. Al comparar lluvia con diferencia de nivel el máximo es 0,025 a cero. El pequeño contraste descriptivo admite confusión por el ciclo diario, datos excluidos y dependencia entre bloques. No fijaría un tiempo de respuesta ni un umbral de aviso con estos máximos.
+
+## E y F · Uso y límites
+
+[Reproducción](../README.md) · [Producción propuesta](produccion.md) · [Boceto previo](../tablero/boceto.md) · [Consumo opcional en Power BI](consumo_power_bi.md). Antes de operar, validaría episodios con bitácoras independientes y mediría latencia de recepción. Para el tablero ampliaría la consulta a eventos de varios días y al historial de decisiones de campo.

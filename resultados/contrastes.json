@@ -1,0 +1,55 @@
+{
+  "distancia_km": {
+    "35_367": 0.0,
+    "35_803": 0.24183241939640138,
+    "367_6004": 21.644365109067785
+  },
+  "meteo": {
+    "t_h": {
+      "n": 216712,
+      "rho": -0.9060892893543581
+    },
+    "vv_max": {
+      "n": 216712,
+      "rho": 0.8630808768899052
+    },
+    "direcciones_con_viento": 216691,
+    "mediana_separacion_grados": 12.0
+  },
+  "nivel_posterior": {
+    "con_lluvia": {
+      "n": 1053,
+      "suben": 484,
+      "proporcion": 0.45963912630579296,
+      "mediana_cm": 0.0
+    },
+    "sin_lluvia": {
+      "n": 28536,
+      "suben": 12151,
+      "proporcion": 0.4258130081300813,
+      "mediana_cm": 0.0
+    }
+  },
+  "viento": {
+    "ceros_1567_periodo": 46,
+    "ceros_1567_marzo5": 27,
+    "marcados_marzo5": 53,
+    "p999_base": 3.77,
+    "pico_vv": 13.47,
+    "hora_pico": "2026-03-05 14:59:00",
+    "calidad_pico": 1.0,
+    "lluvia_367_hora": 4.2,
+    "lluvia_35_hora": 17.78
+  },
+  "marzo14": {
+    "inicio": "2026-03-14 06:47:00",
+    "fin": "2026-03-14 11:41:00",
+    "minutos": 295,
+    "minimo": 315.6000061035156,
+    "maximo": 344.29998779296875,
+    "codigo151": 295,
+    "mm_p1_dia": 0.0,
+    "mm_p2_dia": 0.0,
+    "minutos_codigo1": 1440
+  }
+}
