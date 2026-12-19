@@ -24,7 +24,10 @@ Diciembre de 2025 a abril de 2026 · Cuatro estaciones · Perfil de reglas 0.3
 | 1.3, C y F2 | [Validez y oportunidad](parte1/I2_I3.md) | [Indicadores](src/indicadores.py) · [Control de nivel](src/nivel.py) · [Métricas](src/concordancia.py) |
 | 1.5, 1.6 y C1 | [Normas y controles](parte1/03_estandares.md) | [Reglas](reglas.py) · [Resultados](resultados/reglas.json) |
 | C y D | [Interpretación del nivel](parte1/negativos_803.md) | [Diagnóstico](negativos_803.py) · [Contraste C3](resultados/contraste_803.json) |
+| 1.7 y E4 | [Arquitectura híbrida](parte1/04_arquitectura.md) · [Paso a producción](docs/produccion.md) | [Ensayo de reproceso](resultados/particiones_803.json) · [Consumo opcional en Power BI](docs/consumo_power_bi.md) |
 | F1 y F2 | [Boceto](tablero/boceto.md) | [Vista de salud](tablero/salud.html) · [Generador](src/tablero.py) |
+
+**Control del reproceso.** Al cortar en medianoche desaparecían 11 marcas de la 803 sin cambiar I2. El [ensayo por día](src/particiones.py) recupera las 11 al incluir las dos horas anteriores. El [control de consumo](src/consumo_bi.py) concilia los conteos de cada mes antes de calcular porcentajes por serie.
 
 **Abrir el tablero.** Abrir `tablero/salud.html` descargado en un navegador. También se puede ejecutar `python -m http.server 8000 --bind 127.0.0.1 --directory tablero` y visitar [la vista local](http://127.0.0.1:8000/salud.html). Solo se sirve la carpeta del tablero. Los agregados viajan dentro del HTML.
 
@@ -39,7 +42,7 @@ El Markdown de GitHub presenta el informe. Los módulos de Python producen las t
 
 **Contraste independiente opcional.** Si se dispone del listado del candidato, ejecutar `python verificar_c3.py ruta/al/C3_objetados_803.csv`. Compara por minuto motivo, bandera, dictamen de SIATA, código y nivel. El listado no se distribuye ni interviene en la generación de los indicadores. Los umbrales se comprobaron en este mismo periodo y requieren evaluación posterior.
 
-**Alcance.** Prototipo parcial. Faltan las preguntas 1.7 a 1.12, completar la exploración, la modelación y la evaluación de pronósticos, ampliar el análisis de anomalías y relaciones, el despliegue y las vistas de series, eventos y correlaciones. El resumen y las fichas están pendientes de revisión del candidato.
+**Alcance.** Prototipo parcial. La arquitectura es una propuesta sin despliegue en la nube. Faltan las preguntas 1.8 a 1.12, completar la exploración, la modelación y la evaluación de pronósticos, ampliar el análisis de anomalías y relaciones y desarrollar las vistas de series, eventos y correlaciones. El resumen y las fichas están pendientes de revisión del candidato.
 
 ## Comandos individuales
 
@@ -55,7 +58,10 @@ python auditar_nivel_803.py
 python reglas.py
 python negativos_803.py
 python -m src.indicadores
+python -m src.particiones
+python -m src.consumo_bi
 python -m src.informe
+python -m src.tablero
 ```
 
 Las pruebas usan casos pequeños independientes de los archivos. Para repetir toda la cadena, colocar los cuatro originales entregados, sin cambiar los nombres, en `data/raw/`. Se excluyen del repositorio mediante `.gitignore`.
