@@ -1,7 +1,8 @@
 import unittest
 import numpy as np
 import pandas as pd
-from src.series import agregar
+from src.series import agregar, picos_viento
+from src.contrastes import relacion_solar
 from src.pronostico import referencias
 from src.nivel import condiciones
 
@@ -12,6 +13,29 @@ class Series(unittest.TestCase):
         x.iloc[0] = np.nan
         self.assertTrue(pd.isna(agregar(x,'p1').iloc[0]))
         self.assertEqual(agregar(x,'p1').iloc[1],0)
+
+    def test_media_pico_y_hora_incompleta(self):
+        x = pd.Series(1., index=pd.date_range('2026-01-01',periods=120,freq='min'))
+        x.iloc[[5,59,77]] = 13.47
+        x.iloc[90] = np.nan
+        p = picos_viento(x)
+        self.assertEqual(p.iloc[0].minuto_pico,'00:05')
+        self.assertEqual(p.iloc[0].pico_vv,13.47)
+        self.assertGreater(p.iloc[0].pico_vv,agregar(x,'vv').iloc[0])
+        self.assertTrue(p.iloc[1].isna().all())
+
+    def test_reloj_y_rezago_no_saltan_huecos(self):
+        horas = pd.date_range('2026-01-02',periods=96,freq='h')
+        x = pd.Series(np.random.default_rng(7).normal(size=96),index=horas)
+        t = x.shift(freq='-4h').drop(horas[18])
+        tabla = pd.concat([x.rename('radiacion'),t.rename('t')],axis=1)
+        datos = tabla.rename_axis('hora').reset_index().melt('hora',var_name='variable',value_name='valor')
+        filas = list(relacion_solar(datos))
+        self.assertEqual(len(filas),8)
+        hallazgo = max(filas,key=lambda fila:fila['rho'])
+        self.assertEqual((hallazgo['sumar_h_a_reloj_367'],hallazgo['rezago_h']),(5,1))
+        self.assertEqual(hallazgo['n'],95)
+        self.assertAlmostEqual(hallazgo['rho_sin_ciclo'],1.)
 
     def test_norte(self):
         x = pd.Series([359.,1.]*30,index=pd.date_range('2026-01-01',periods=60,freq='min'))

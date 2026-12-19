@@ -44,3 +44,5 @@ Al comprobar que el repositorio mostraba el HTML como código, activé Pages. El
 ## Revisión de fuentes y autoría
 
 Solicité revisar la atribución por herramienta y la prueba de reproducibilidad. La revisión externa señaló que faltaba verificar la inactividad de la 6004. Codex consultó la copia de la ficha 521 y comprobó su huella en los metadatos del corte. La fecha corresponde a la actualización de la ficha. Se retiró la interpretación de que fechara una interrupción. La comparación con IDEAM y USGS ahora incluye explícitamente el punto de partida de SIATA.
+
+La revisión también propuso aclarar la peor hora, los rótulos del eje y el pico de viento. Codex programó los tres cambios y un detalle de ausencias por mes y hora. Contrastó el cálculo del pico con el del canal de viento máximo. Para comparar radiación y temperatura ensayó dos interpretaciones del reloj de la 367. La correlación observada no permite decidir cuál es la correcta.

@@ -9,7 +9,7 @@ Abrir Power BI Desktop y usar **Obtener datos → Texto/CSV** para cada tabla de
 | Tabla preparada | Visual sugerido |
 | --- | --- |
 | `CalidadMes.csv` | Matriz de indicadores por estación, variable y mes. Las filas de total ya se excluyeron. Usar las medidas DAX de abajo. |
-| `SerieHora.csv` | Líneas de valor y pronóstico, con límites inferior y superior. Filtrar una variable y usar fecha y hora continuas. Para lluvia usar columnas. |
+| `SerieHora.csv` | Líneas de valor y pronóstico, con límites inferior y superior. Filtrar una variable y usar fecha y hora continuas. En vv, mostrar valor (media) y pico_vv (máximo de vv por hora). minuto_pico da la hora del primer máximo. La serie vv_max mide otra magnitud. Para lluvia usar columnas. |
 | `Pronosticos.csv` | Tabla de MAE, RMSE y cobertura por variable y modelo. La columna `elegido` identifica la alternativa seleccionada. |
 | `Rezagos.csv` | Línea de rho por rezago. Seleccionar mes 0 para el total y una sola transformación. |
 

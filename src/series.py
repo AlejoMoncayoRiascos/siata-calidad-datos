@@ -37,6 +37,15 @@ def agregar(x, variable):
     return y.where(horas.count() == 60)
 
 
+def picos_viento(x):
+    """Mayor vv de minuto y su primera ocurrencia, solo en horas completas."""
+    bloques = x.resample("h")
+    maximo = bloques.max().where(bloques.count().eq(60))
+    instantes = x.index.to_series().where(x.eq(bloques.transform("max")))
+    primero = instantes.resample("h").min().where(maximo.notna())
+    return pd.DataFrame({"pico_vv": maximo, "minuto_pico": primero.dt.strftime("%H:%M")})
+
+
 def perfil(y):
     tendencia = y.rolling(168, center=True, min_periods=120).mean()
     residuo = y - tendencia
@@ -115,6 +124,8 @@ def ejecutar():
                 calibracion.extend(cortes)
                 modelos.extend(metricas)
                 tabla = tabla.join(pred)
+            if v == 'vv':
+                tabla = tabla.join(picos_viento(x))
             tablas.append(tabla)
             fichas.append(dict(estacion=c, variable=v, unidad=UNIDADES[v], tipo=str(original[v].dtype),
                 filas=len(tiempos), orden=tiempos.is_monotonic_increasing, duplicados=tiempos.duplicated().sum(),

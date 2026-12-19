@@ -61,6 +61,21 @@ def viento_nulo(m):
     return m.calidad.eq(1567) & m[['vv','vv_max','dv','dv_max']].eq(0).all(axis=1)
 
 
+def relacion_solar(series):
+    """Supuestos alternativos del reloj de t. Rezago positivo = t posterior."""
+    x = series[series.variable.isin(["t", "radiacion"])].pivot(
+        index="hora", columns="variable", values="valor").sort_index()
+    s = x.radiacion
+    for ajuste in [5, 0]:
+        t = x.t.shift(freq=pd.Timedelta(hours=ajuste))
+        for lag in range(4):
+            par = pd.concat([s, t.shift(freq=pd.Timedelta(hours=-lag))], axis=1).dropna()
+            anomalia = par - par.groupby(par.index.hour).transform("mean")
+            yield dict(sumar_h_a_reloj_367=ajuste, rezago_h=lag, n=len(par),
+                       rho=par.radiacion.corr(par.t, method="spearman"),
+                       rho_sin_ciclo=anomalia.radiacion.corr(anomalia.t, method="spearman"))
+
+
 def ejecutar():
     l,m,n = [leer(c).reindex(INDICE) for c in (35,367,803)]
     out = Path('resultados')
@@ -74,7 +89,12 @@ def ejecutar():
     confiable = m[m.calidad.eq(1)]
     ang = confiable.loc[confiable.vv.gt(0) & confiable.vv_max.gt(0)]
     separado = ((ang.dv-ang.dv_max+180)%360-180).abs()
+    series = pd.read_csv(out/'series.csv', parse_dates=['hora'],
+                         usecols=['hora','variable','valor','mad'])
+    sol = series[series.variable.eq('radiacion')]
     datos = dict(
+        radiacion_temperatura=list(relacion_solar(series)),
+        minutos_mad_radiacion_por_hora_utc=sol.groupby(sol.hora.dt.hour)['mad'].sum().astype(int).to_dict(),
         distancia_km={f'{a}_{b}':km(a,b) for a,b in [(35,367),(35,803),(367,6004)]},
         meteo=dict(t_h=rangos(confiable.t,confiable.h),
                    vv_max=rangos(confiable.vv,confiable.vv_max),

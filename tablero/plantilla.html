@@ -3,16 +3,17 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#17354a;font:15px/1.45 system-ui,sans-serif}main,header div{max-width:1160px;margin:auto;padding:16px 24px}header{background:#0c3046;color:white;border-top:5px solid #24c7ad}header small{color:#99e6d8;letter-spacing:1.7px}h1,h2,p{margin:0 0 8px}h1{font-size:clamp(23px,3vw,31px);letter-spacing:-1px}h2{font-size:18px}button,select,input{font:inherit;color:inherit;padding:8px 11px;border-radius:8px;border:1px solid #bbccd3;background:white;max-width:100%;cursor:pointer}button:hover{background:#e2f6f2}button[aria-pressed=true]{background:#0a625e;color:white;border-color:#0a625e}#stations button{text-align:left;padding:12px 16px}small,label,summary{font-size:13px}label{display:grid;gap:3px}small{display:block}b{font-weight:650}strong{font-size:24px;letter-spacing:-.6px}.cards,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.row{justify-content:space-between}.panel,article,details{padding:16px 19px;border-radius:12px;background:white;border:1px solid #d7e2e7}article{padding:12px 16px;height:100%}.panel,details,.cards{margin-bottom:12px}summary{cursor:pointer;font-weight:700}.pill{font-size:12px;padding:3px 8px;border-radius:6px;font-weight:600;color:#075b50;background:#d7f4eb}.warn{color:#874317;background:#fff0ca}.bad{color:#982b3e;background:#fbe3e9}canvas{width:100%;height:240px;display:block;touch-action:pan-y}#cursor{min-height:24px;background:#f1f6fa;padding:7px;font-size:13px;font-variant-numeric:tabular-nums}.legend{font-size:13px;margin:5px 0}.muted{color:#526978;font-size:13px}.scroll{overflow:auto}table{width:100%;font-size:13px;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #d8e3e8}th{background:#f3f7f8}a{color:#11645f}#dates{align-items:end}details p{margin-top:8px}#markers{margin-top:5px}.metrics .row{gap:4px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #eeac42}
 @media(max-width:700px){main,header div{padding:10px}.cards{grid-template-columns:1fr 1fr;gap:6px}.metrics{grid-template-columns:1fr}.panel,article,#stations button{padding:10px}strong{font-size:21px}canvas{height:205px}label{flex-grow:1}input{min-width:0;width:100%}td,th{padding:5px}h2{font-size:16px}}
+#faltas{font-variant-numeric:tabular-nums;text-align:center;width:max-content;min-width:100%}#faltas td,#faltas th{padding:4px 5px;text-align:center}#faltas caption{text-align:left;padding:6px 0;font-weight:650}.pico{color:#804607}
 </style>
 <header><div><small>SIATA &nbsp; / &nbsp; CALIDAD DE DATOS &nbsp; · &nbsp; PROTOTIPO</small><h1>Cuatro estaciones, cinco meses</h1>1 dic 2025 – 30 abr 2026 &nbsp; · &nbsp; Análisis retrospectivo</div></header>
 <main><p id="loading">Cargando datos locales… Si esta vista no permite ejecutar scripts, descarga el HTML y ábrelo con Chrome o Edge.</p>
 <div id="stations" class="cards"></div>
 <div class="panel row"><label>Variable<select id="variable"></select></label><label>Periodo de los indicadores<select id="period"><option value="Periodo">Cinco meses</option><option value="2025-12">Diciembre</option><option value="2026-01">Enero</option><option value="2026-02">Febrero</option><option value="2026-03">Marzo</option><option value="2026-04" selected>Abril</option></select></label><button id="save">Descargar serie CSV ↓</button></div>
 <div id="metrics" class="cards metrics"></div>
-<details><summary>¿Qué explica los indicadores?</summary><p id="explica"></p></details>
+<details><summary>¿Qué explica los indicadores?</summary><p id="explica"></p><div class="scroll"><table id="faltas"></table></div><small>Se cuentan los minutos ausentes por mes y hora del reloj de la estación. Un tono más oscuro indica más minutos ausentes. El cero indica cobertura completa.</small></details>
 <div class="panel">
 <div class="row" id="dates"><h2 id="title">Serie por hora</h2><label>Desde<input id="start" type="date" min="2025-12-01" max="2026-04-30" value="2026-04-01"></label><label>Hasta<input id="end" type="date" min="2025-12-01" max="2026-04-30" value="2026-04-30"></label><button id="all">Todo</button></div>
-<div class="legend"><b style="color:#006962">━ Observado</b>　<span style="color:#5140a6" id="future">┄ Pronóstico a 1 h · banda objetivo del 90 %</span>　▧ Sin agregado　<span style="color:#a92b50">▲ Regla local</span>　<span style="color:#91530b">● SIATA</span>　<span id="madLabel" style="color:#40588d">▪ MAD</span></div>
+<div class="legend"><b style="color:#006962" id="observado">━ Observado</b>　<b class="pico" id="leyPico" hidden>◆ Pico de la velocidad media por minuto</b>　<span style="color:#5140a6" id="future">┄ Pronóstico a 1 h · banda objetivo del 90 %</span>　▧ Sin agregado　<span style="color:#a92b50">▲ Regla local</span>　<span style="color:#91530b">● SIATA</span>　<span id="madLabel" style="color:#40588d">▪ MAD</span></div>
 <canvas id="serie" role="img" aria-label="Serie horaria seleccionada con marcas de revisión"></canvas><div id="cursor" aria-live="polite"></div>
 <p id="note" class="muted"></p>
 <details id="precision"><summary>¿En qué condiciones falla el pronóstico?</summary><p id="resumenB"></p><div class="scroll" id="bandas"></div></details></div>
@@ -38,14 +39,21 @@ function elegir(id){
  $('dictionary').innerHTML='<h3>Estación '+c+'</h3><table><tr><th>Variable</th><th>Unidad</th><th>Agregado</th></tr>'+red[c][1].map(k=>'<tr><td>'+etiquetas[k][0]+' ('+k+')</td><td>'+etiquetas[k][1]+'</td><td>'+etiquetas[k][2]+'</td></tr>').join('')+'</table><table><tr><th>Código</th><th>Interpretación</th><th>Alcance</th><th>Calidad</th><th>Tiempo real</th></tr>'+D.codigos.filter(x=>+x.estacion===c).map(x=>'<tr><td>'+x.codigo+'</td><td>'+x.interpretacion+'</td><td>'+x.alcance+'</td><td>'+x.confiabilidad+'</td><td>'+x.tiempo_real+'</td></tr>').join('')+'</table>'
  actualizar()
 }
-function tarjeta(t,q,e,p){
+function ausencias(){
+ const a=D.faltas[v],meses=['Dic','Ene','Feb','Mar','Abr']
+ const horas=Array.from({length:24},(_,i)=>'<th scope="col">'+String(i).padStart(2,'0')+'</th>').join('')
+ const celda=n=>'<td style="background:'+(!n?'#f2f6fa':n<3?'#c5e6e3':n<15?'#83c9c7':n<60?'#317c84':'#124760')+';color:'+(n>=15?'white':'#17354a')+'">'+n+'</td>'
+ $('faltas').innerHTML='<caption>Minutos ausentes · cinco meses · '+(c===6004?'UTC':'reloj del archivo')+'</caption><thead><tr><th>Mes</th>'+horas+'</tr></thead><tbody>'+a.map((fila,i)=>'<tr><th scope="row">'+meses[i]+'</th>'+fila.map(celda).join('')+'</tr>').join('')+'</tbody>'
+}
+function tarjeta(t,q,e,p,peor=false){
  let color=e==='crítico'?'bad':e==='aceptable'?'':'warn'
- return '<article><small>'+t+'</small><div class="row"><strong>'+fmt(q,3)+' %</strong><b class="pill '+color+'">'+e+'</b></div><small>'+p+'</small></article>'
+ return '<article><small>'+t+'</small><div class="row"><strong>'+fmt(q,3)+' %</strong><b class="pill '+color+'">'+(peor?'Peor hora · '+(e==='crítico'?'crítica':e):e)+'</b></div><small>'+p+'</small></article>'
 }
 function actualizar(){
  v=$('variable').value
  const r=D.indicadores.find(x=>x.variable===v&&x.periodo===$('period').value)
- $('metrics').innerHTML=tarjeta('I1 · Cobertura',r.i1a,r.e1,'Horas críticas: '+r.criticas+' de '+r.horas+' · peor estado')+tarjeta('I2 · Sin objeciones',r.i2,r.estado_i2,fmt(r.ambos_sin,0)+' de '+fmt(r.n,0)+' minutos comparables')+tarjeta('I3 · Oportunidad declarada',r.i3,r.estado_i3,fmt(r.tiempo_real,0)+' de '+fmt(r.base_i3,0)+' minutos')
+ $('metrics').innerHTML=tarjeta('I1 · Cobertura del periodo',r.i1a,r.e1,'Horas críticas · '+r.criticas+' de '+fmt(r.horas,0)+' · Racha sin dato '+r.racha+' min',true)+tarjeta('I2 · Sin objeciones',r.i2,r.estado_i2,fmt(r.ambos_sin,0)+' de '+fmt(r.n,0)+' minutos comparables')+tarjeta('I3 · Oportunidad declarada',r.i3,r.estado_i3,fmt(r.tiempo_real,0)+' de '+fmt(r.base_i3,0)+' minutos')
+ ausencias()
  $('explica').innerText='En el periodo de indicadores hay '+fmt(r.presentes,0)+' de '+fmt(r.esperados,0)+' minutos. Racha máxima acumulada de ausencia: '+r.racha+' min. '+(r.motivos?'Peor estado por '+r.motivos+' (I1a cobertura, I1b racha, I1c lluvia previa). ':'')+(c===803?r.sin_contexto+' min con contexto de lluvia incierto. ':'')+'Minutos objetados solo por SIATA: '+fmt(r.d_propia,0)+'. Solo por regla local: '+fmt(r.d_proveedor,0)+'. Por ambos: '+fmt(r.ambos_dudan,0)+'. Las fechas de la gráfica filtran la serie y los eventos, sin recalcular las tarjetas.'
  $('title').innerText=etiquetas[v][0]+' · '+etiquetas[v][1]+(c===6004?' · UTC':'')
  inicio=(Date.parse($('start').value)-origen)/3600000
@@ -57,7 +65,16 @@ function actualizar(){
  $('future').hidden=$('precision').hidden=!mostrarBanda
  $('madLabel').hidden=!['nivel','vv','t','radiacion','p1'].includes(v)
  $('save').disabled=!serie.length
+ $('leyPico').hidden=v!=='vv'
+ $('observado').innerText=v==='vv'?'━ Media horaria':'━ Observado'
  $('note').innerText=etiquetas[v][2]+' horaria · '+(c===6004?'UTC':'reloj del archivo')+'. '+(mostrarBanda?'Pronóstico retrospectivo en abril · '+(({arboles:'árboles',sin_lluvia:'referencia de 0 mm',arx:'autorregresión',dos_partes:'dos partes',media_semanal:'media semanal'})[modelo.modelo]||modelo.modelo)+'. Cobertura observada '+fmt(modelo.cobertura90*100,1)+' % en '+modelo.n_banda+' horas de abril.':modelo?'El pronóstico se muestra en abril.':v==='pr'?'Eje vertical ajustado al rango de presión. Sin pronóstico.':'Variable sin pronóstico.')
+ if(v==='vv' && serie.length){
+   const pico=serie.reduce((k,a,i)=>a[14]!=null && (k<0 || a[14]>serie[k][14])?i:k,-1)
+   if(pico>=0){
+     const a=serie[pico],rafaga=D.series.vv_max[inicio+pico][0]
+     $('note').innerText='Mayor velocidad media de un minuto (vv) en horas completas · '+fmt(a[14])+' m/s el '+fecha(inicio+pico).slice(0,10)+' a las '+a[15]+'. En esa hora, media '+fmt(a[0])+' m/s'+(rafaga==null?'': ' y máximo del canal vv_max '+fmt(rafaga)+' m/s')+'. Reloj del archivo.'
+   }
+ }
  if(mostrarBanda){
    const grupos=D.calibracion.filter(a=>a.variable===v)
    const mojadas=grupos.find(a=>a.grupo==='lluvia observada')
@@ -79,10 +96,16 @@ function base(id,min,max,labels){
 function grafica(){
  const n=serie.length
  if(!n){$('serie').width=1;$('serie').onpointermove=null;return}
- const nums=serie.flatMap(a=>[a[0],a[6],a[7]]).filter(a=>a!=null)
+ const nums=serie.flatMap(a=>[a[0],a[6],a[7],a[14]]).filter(a=>a!=null)
  const min=v==='pr'&&nums.length?Math.floor(Math.min(...nums))-1:Math.min(0,...nums),max=v.startsWith('dv')?360:v==='pr'&&nums.length?Math.ceil(Math.max(...nums))+1:Math.max(1,...nums)*1.04
- const ticks=$('serie').clientWidth<520?3:6
- const {g,x,y,w,h}=base('serie',min,max,Array.from({length:ticks},(_,i)=>fecha(inicio+Math.floor((n-1)*i/(ticks-1))).slice(5,n<=48?13:10)))
+ const ancho=$('serie').clientWidth
+ const ticks=ancho<355 && n>24 && n<=168?2:ancho<610?3:6
+ function rotulo(i){
+   const t=fecha(inicio+Math.round((n-1)*i/(ticks-1)))
+   const diaMes=t.slice(8,10)+'/'+t.slice(5,7)
+   return n===24?t.slice(11):n<=168?diaMes+' '+t.slice(11):diaMes
+ }
+ const {g,x,y,w,h}=base('serie',min,max,Array.from({length:ticks},(_,i)=>rotulo(i)))
  const paso=(w-65)/n, X=i=>x((i+.5)/n),lluvia=['p1','p2','p'].includes(v)
  serie.forEach(([a,b,s,p,r,f,l,u],i)=>{
   if(a==null){g.fillStyle='#d6dee6';g.fillRect(x(i/n),25,Math.max(1,paso),h-52)}
@@ -103,7 +126,11 @@ function grafica(){
   });g.stroke()
  }
  linea(0,'#006962');linea(5,'#5442af')
- function mostrar(i){let [a,b,s,p,r,f,l,u]=serie[i];$('cursor').textContent=fecha(inicio+i)+' · '+fmt(a)+' '+etiquetas[v][1]+' · '+b+'/60 min · SIATA '+s+' · Local '+p+($('madLabel').hidden?'':' · MAD '+(serie[i][9]??'sin base'))+(f==null?'':' · Pronóstico '+fmt(f)+' ['+fmt(l)+', '+fmt(u)+']')}
+ if(v==='vv'){
+  g.fillStyle='#91530b'
+  serie.forEach((a,i)=>{if(a[14]!=null){g.save();g.translate(X(i),y(a[14]));g.rotate(Math.PI/4);g.fillRect(-2,-2,4,4);g.restore()}})
+ }
+ function mostrar(i){let [a,b,s,p,r,f,l,u]=serie[i];$('cursor').textContent=fecha(inicio+i)+' · '+fmt(a)+' '+etiquetas[v][1]+(v==='vv'&&serie[i][14]!=null?' · Pico '+fmt(serie[i][14])+' m/s a las '+serie[i][15]:'')+' · '+b+'/60 min · SIATA '+s+' · Local '+p+($('madLabel').hidden?'':' · MAD '+(serie[i][9]??'sin base'))+(f==null?'':' · Pronóstico '+fmt(f)+' ['+fmt(l)+', '+fmt(u)+']')}
  mostrar(n-1)
  $('serie').onpointermove=e=>mostrar(Math.max(0,Math.min(n-1,Math.floor((e.offsetX-50)/paso))))
 }
@@ -135,7 +162,7 @@ async function iniciar(){
  for(let id of ['variable','start','end'])$(id).onchange=actualizar
  $('filter').onchange=$('tipo').onchange=$('severity').onchange=()=>{limite=6;eventos()}
  $('more').onclick=()=>{limite+=30;eventos()};$('lag').onchange=relacion
- $('save').onclick=()=>{let texto=['hora,estacion,variable,valor,minutos,siata,propia,regla,pronostico,inferior,superior,pares,mad,codigos,tipo,evidencia,prioridad',...serie.map((a,i)=>[fecha(inicio+i),c,v,...a].map(z=>typeof z==='string'?'"'+z.replaceAll('"','""')+'"':z).join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv'}));a.download='serie_'+c+'_'+v+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ $('save').onclick=()=>{let texto=['hora,estacion,variable,valor,minutos,siata,propia,regla,pronostico,inferior,superior,pares,mad,codigos,tipo,evidencia,prioridad'+(v==='vv'?',pico_vv,minuto_pico':''),...serie.map((a,i)=>[fecha(inicio+i),c,v,...a].map(z=>typeof z==='string'?'"'+z.replaceAll('"','""')+'"':z).join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv'}));a.download='serie_'+c+'_'+v+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
  elegir(803);relacion();window.onresize=()=>{grafica();relacion()}
 }
 iniciar()

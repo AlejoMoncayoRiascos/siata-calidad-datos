@@ -12,7 +12,12 @@ def generar():
     base = Path("resultados")
     m = pd.read_csv(base/"indicadores.csv")
     h = pd.read_csv(base/"horas.csv")
-    s = pd.read_csv(base/"series.csv")
+    s = pd.read_csv(base/"series.csv", dtype={"minuto_pico": str})
+    # Ausencias de I1 por hora del reloj. Un hueco puede cruzar varias horas.
+    h['mes'] = h.hora_archivo.str[:7]
+    h['hora'] = h.hora_archivo.str[11:13]
+    h['ausentes'] = 60 - h.observados
+    faltas = h.groupby(['variable','mes','hora']).ausentes.sum().unstack()
     nivel = {'aceptable':0, 'por verificar':1, 'alerta':2, 'crítico':3}
     for i, r in m.iterrows():
         j = h[(h.codigo == r.estacion) & (h.variable == r.variable)]
@@ -35,10 +40,12 @@ def generar():
     for v, g in s.groupby('variable'):
         if not pd.DatetimeIndex(g.hora).equals(calendario):
             raise ValueError('Revisar calendario de '+v)
-        series[v] = json.loads(g[campos].to_json(orient='values',double_precision=6))
+        extras = ['pico_vv', 'minuto_pico'] if v == 'vv' else []
+        series[v] = json.loads(g[campos + extras].to_json(orient='values',double_precision=6))
     def filas(nombre):
         return json.loads(pd.read_csv(base/nombre).to_json(orient='records'))
-    datos = dict(series=series, indicadores=json.loads(m.to_json(orient='records')),
+    mapa = {v: faltas.loc[v].to_numpy().tolist() for v in series}
+    datos = dict(faltas=mapa, series=series, indicadores=json.loads(m.to_json(orient='records')),
                  rezagos=filas('rezagos.csv'), modelos=filas('modelos.csv'),
                  limites=CORTES, codigos=DICC, calibracion=filas('calibracion.csv'))
     raw = json.dumps(datos,ensure_ascii=False,separators=(',',':')).encode()
