@@ -167,7 +167,17 @@ Si falta la última hora, suspender el pronóstico operativo propuesto. Antes de
 | 6004 sin lecturas durante horas completas | Posible comunicación, alta. Con cobertura parcial se investiga adquisición. | Comparar memoria del equipo con acuses. Una ausencia en el CSV admite ambas causas. |
 | 803, 14 de marzo 06:47–11:41. 295 minutos entre 315,6 y 344,3 cm con 151. La 35 reporta cero en ambos canales todo el día. | Revisar configuración, escala o referencia, alta. Una tormenta fuera del punto de medición sigue siendo posible. | Cotejar mira, distancia original, sección, lluvia espacial y mantenimiento. Conservar el episodio. |
 | 367, 5 de marzo 14:59. Viento medio de 13,47 m/s con código 1. En esa hora p y p1 suman 4,20 y 17,78 mm. | Evento físico potencial, alta. Se busca viento con código 1 sobre el percentil 99,9 de diciembre y enero y lluvia en la hora. | Corroborar con radar y estaciones vecinas. Eliminar el pico podría ocultar un temporal. |
-| 367, mismo día. En 27 de 53 minutos con 1567, las cuatro variables de viento valen cero. Hay 46 coincidencias en cinco meses. | Posible falla del sensor, media. Incluye señales de las 16 y 17 h. | Contrastar alimentación y anemómetro con calma real. El pico y los ceros pueden coexistir en una hora. |
+| 367, mismo día. En 27 de 53 minutos con 1567, las cuatro variables de viento valen cero. Hay 46 coincidencias en cinco meses. | Posible falla del sensor. Alta a las 16 h con 31 minutos objetados por el proveedor y media a las 17 h con 18. | Contrastar alimentación y anemómetro con calma real. El pico y los ceros pueden coexistir en una hora. |
+
+**Orden del turno.** Las 538 horas señaladas en nivel durante abril se conservan. La columna `prioridad` de [series.csv](../resultados/series.csv) separa 16 altas, 331 medias y 191 bajas. El orden inicial muestra primero el posible ascenso con lluvia del 3 de abril a las 16 h y la interrupción del 14 a las 12 h. Las señales de la misma hora pueden corresponder a minutos distintos.
+
+| Prioridad | Criterio operativo provisional | Actuación |
+| --- | --- | --- |
+| Alta | Hora incompleta, posible evento físico, nivel fuera de rango o al menos 30 minutos objetados por un mismo criterio (SIATA o regla local). | Revisar en el turno. Primero los eventos físicos, luego interrupciones y rangos. Contrastar con otros instrumentos y registros de operación. |
+| Media | Las demás horas marcadas, incluidas coincidencias entre métodos o indicios específicos. | Revisar por episodio y comprobar si se repite el patrón. |
+| Baja | Solo MAD o una objeción genérica del proveedor, incluida oscilación, durante 1–5 minutos, sin control local u otro indicio específico. | Muestrear y escalar si aparece nueva evidencia. |
+
+Los cortes representan media hora y menos de una décima de la hora. No se suman minutos de controles distintos porque pueden solaparse. La prioridad organiza la atención sin cambiar I2 ni descartar señales. Antes de adoptarla, mediría carga por episodio y omisiones tras revisar una muestra de cada grupo. [Reglas de prioridad](../src/eventos.py) y [pruebas de fronteras](../tests/test_eventos.py).
 
 **C5.** [Diccionario de los códigos observados](diccionario.json) y [reglas locales](../parte1/02_indicadores.md). Se separan tiempo de entrega y confiabilidad por variable. Una objeción de viento no invalida la temperatura. MAD sin base queda vacío. Las señales aisladas sin sustento diagnóstico quedan como indeterminadas. Las prioridades pertenecen al control del dato y no son alertas a la población.
 

@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import pandas as pd
 from .concordancia import CORTES, DICC
+from .diagnostico import matriz_367
+from .eventos import MEDIA_HORA, AVISO_BREVE
 
 
 def generar():
@@ -45,7 +47,13 @@ def generar():
     def filas(nombre):
         return json.loads(pd.read_csv(base/nombre).to_json(orient='records'))
     mapa = {v: faltas.loc[v].to_numpy().tolist() for v in series}
-    datos = dict(faltas=mapa, series=series, indicadores=json.loads(m.to_json(orient='records')),
+    horarias = s.pivot(index="hora", columns="variable", values="valor")
+    horarias.index = pd.to_datetime(horarias.index)
+    matriz = matriz_367(horarias)
+    if matriz != json.loads((base / "diagnostico.json").read_text(encoding="utf8"))["matriz_367"]:
+        raise ValueError("La matriz no coincide con las series. Ejecutar python -m src.diagnostico")
+    datos = dict(matriz=matriz, carga_alta=MEDIA_HORA, aviso_breve=AVISO_BREVE,
+                 faltas=mapa, series=series, indicadores=json.loads(m.to_json(orient='records')),
                  rezagos=filas('rezagos.csv'), modelos=filas('modelos.csv'),
                  limites=CORTES, codigos=DICC, calibracion=filas('calibracion.csv'))
     raw = json.dumps(datos,ensure_ascii=False,separators=(',',':')).encode()

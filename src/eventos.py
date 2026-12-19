@@ -6,6 +6,10 @@ from .contrastes import viento_nulo
 from .nivel import PASO, SALTO
 from .reglas import INDICE
 
+# Umbrales de carga de revisión, no de peligro. No sumar dictámenes que se solapan.
+MEDIA_HORA = 30
+AVISO_BREVE = 6
+
 VIENTO = ('vv','vv_max','dv','dv_max')
 
 
@@ -54,10 +58,34 @@ def clasificar(tabla, v, datos, p1):
         regla(ceros, 'Sensor', 'Cuatro ceros y 1567')
     if v == 'radiacion':
         regla(t.codigos.str.contains('1582'), 'Configuración', 'Comprobar reloj y cero nocturno')
+        regla(t.codigos.str.contains('1583'), 'Indeterminado', 'Exceso teórico · contrastar cielo y reloj')
     regla(t.propia.gt(0), 'Sensor', 'Control local activado')
     if v == 'nivel':
         regla(t.codigos.str.contains('1502|2502'), 'Sensor', 'Oscilación por verificar')
+        regla(t.codigos.str.contains('1504') & h.lt(0).resample('h').max(),
+              'Configuración', 'Contrastar cero de referencia y código 1504')
     regla(t.mad.gt(0), 'Indeterminado', 'Desviación estadística')
     regla(t.siata.gt(0), 'Indeterminado', 'Revisión del proveedor')
     for nombre, opciones in [('tipo',tipos), ('evidencia',pruebas), ('prioridad',prioridades)]:
         t[nombre] = np.select(causas, opciones, default='')
+
+    priorizar(t)
+
+
+def priorizar(t):
+    """Orden de revisión, independiente de I1, I2 e I3 y de la clasificación física."""
+    local = t.propia.fillna(0)
+    fuente = t.siata.fillna(0)
+    mad = t.mad.fillna(0)
+    tiene = t.prioridad.ne("")
+    extensa = fuente.ge(MEDIA_HORA) | local.ge(MEDIA_HORA)
+    aislada = ((mad.gt(0) & fuente.eq(0)) | (mad.eq(0) & fuente.gt(0)))
+    breve = (mad.lt(AVISO_BREVE) & fuente.lt(AVISO_BREVE) & local.eq(0))
+    generica = t.evidencia.isin(["Desviación estadística", "Revisión del proveedor",
+                                 "Oscilación por verificar"])
+    bajar = tiene & t.prioridad.eq("Media") & breve & aislada & generica
+    elevar = tiene & ~t.prioridad.eq("Alta") & extensa
+    t.loc[bajar, "prioridad"] = "Baja"
+    t.loc[elevar, "prioridad"] = "Alta"
+    t.loc[bajar, "evidencia"] += " · señal aislada <6 min"
+    t.loc[elevar, "evidencia"] += " · un control objeta ≥30 min"

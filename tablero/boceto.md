@@ -17,6 +17,6 @@ En móvil se apilan los bloques. El texto y las formas deben seguir comunicando 
 
 ## Evolución del boceto
 
-El [esquema inicial](https://github.com/AlejoMoncayoRiascos/siata-calidad-datos/blob/37e2a4b7b30b6217203f2f9efa63fea98818bdff/tablero/boceto.md) organizaba la vista de salud en una tabla de franjas. El prototipo incorporó la serie y el desempeño de las bandas en lugar de una curva mensual de κ. La imagen de arriba es el diseño de la revisión del 19 de diciembre, preparado antes de implementar la priorización, los cortes visibles y la matriz de correlaciones. Las capturas del [resumen ejecutivo](../README.md) muestran la aplicación funcionando.
+El [esquema inicial](https://github.com/AlejoMoncayoRiascos/siata-calidad-datos/blob/37e2a4b7b30b6217203f2f9efa63fea98818bdff/tablero/boceto.md) organizaba la vista de salud en una tabla de franjas. El prototipo incorporó la serie y el desempeño de las bandas en lugar de una curva mensual de κ. La imagen de arriba es el diseño de la revisión del 19 de diciembre, preparado antes de implementar la priorización, los cortes visibles y la matriz de correlaciones. El tablero mantiene el eje lineal de la serie, identifica la escala y separa las tres prioridades de revisión. En la matriz se puede seleccionar cualquier par de variables y alternar entre las dos transformaciones. Las capturas del [resumen ejecutivo](../README.md) muestran la aplicación funcionando.
 
 [Explorar el tablero](https://alejomoncayoriascos.github.io/siata-calidad-datos/tablero/salud.html)

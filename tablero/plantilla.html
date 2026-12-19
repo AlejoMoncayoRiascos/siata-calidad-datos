@@ -1,29 +1,82 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SIATA · Explorador de estaciones</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#17354a;font:15px/1.45 system-ui,sans-serif}main,header div{max-width:1160px;margin:auto;padding:16px 24px}header{background:#0c3046;color:white;border-top:5px solid #24c7ad}header small{color:#99e6d8;letter-spacing:1.7px}h1,h2,p{margin:0 0 8px}h1{font-size:clamp(23px,3vw,31px);letter-spacing:-1px}h2{font-size:18px}button,select,input{font:inherit;color:inherit;padding:8px 11px;border-radius:8px;border:1px solid #bbccd3;background:white;max-width:100%;cursor:pointer}button:hover{background:#e2f6f2}button[aria-pressed=true]{background:#0a625e;color:white;border-color:#0a625e}#stations button{text-align:left;padding:12px 16px}small,label,summary{font-size:13px}label{display:grid;gap:3px}small{display:block}b{font-weight:650}strong{font-size:24px;letter-spacing:-.6px}.cards,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.row{justify-content:space-between}.panel,article,details{padding:16px 19px;border-radius:12px;background:white;border:1px solid #d7e2e7}article{padding:12px 16px;height:100%}.panel,details,.cards{margin-bottom:12px}summary{cursor:pointer;font-weight:700}.pill{font-size:12px;padding:3px 8px;border-radius:6px;font-weight:600;color:#075b50;background:#d7f4eb}.warn{color:#874317;background:#fff0ca}.bad{color:#982b3e;background:#fbe3e9}canvas{width:100%;height:240px;display:block;touch-action:pan-y}#cursor{min-height:24px;background:#f1f6fa;padding:7px;font-size:13px;font-variant-numeric:tabular-nums}.legend{font-size:13px;margin:5px 0}.muted{color:#526978;font-size:13px}.scroll{overflow:auto}table{width:100%;font-size:13px;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #d8e3e8}th{background:#f3f7f8}a{color:#11645f}#dates{align-items:end}details p{margin-top:8px}#markers{margin-top:5px}.metrics .row{gap:4px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #eeac42}
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#17354a;font:15px/1.45 Arial,"DejaVu Sans",sans-serif}main,header div{max-width:1160px;margin:auto;padding:16px 24px}header{background:#0c3046;color:white;border-top:5px solid #24c7ad}header small{color:#99e6d8;letter-spacing:1.7px}h1,h2,p{margin:0 0 8px}h1{font-size:clamp(23px,3vw,31px);letter-spacing:-1px}h2{font-size:18px}button,select,input{font:inherit;color:inherit;padding:8px 11px;border-radius:8px;border:1px solid #bbccd3;background:white;max-width:100%;cursor:pointer}button:hover{background:#e2f6f2}button[aria-pressed=true]{background:#0a625e;color:white;border-color:#0a625e}#stations button{text-align:left;padding:12px 16px}small,label,summary{font-size:13px}label{display:grid;gap:3px}small{display:block}b{font-weight:650}strong{font-size:24px;letter-spacing:-.6px}.cards,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.row{justify-content:space-between}.panel,article,details{padding:16px 19px;border-radius:12px;background:white;border:1px solid #d7e2e7}article{padding:12px 16px;height:100%}.panel,details,.cards{margin-bottom:12px}summary{cursor:pointer;font-weight:700}.pill{font-size:12px;padding:3px 8px;border-radius:6px;font-weight:600;color:#075b50;background:#d7f4eb}.warn{color:#874317;background:#fff0ca}.bad{color:#982b3e;background:#fbe3e9}canvas{width:100%;height:240px;display:block;touch-action:pan-y}#cursor{min-height:24px;background:#f1f6fa;padding:7px;font-size:13px;font-variant-numeric:tabular-nums}.legend{font-size:13px;margin:5px 0}.muted{color:#526978;font-size:13px}.scroll{overflow:auto}table{width:100%;font-size:13px;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #d8e3e8}th{background:#f3f7f8}a{color:#11645f}#dates{align-items:end}details p{margin-top:8px}#markers{margin-top:5px}.metrics .row{gap:4px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #eeac42}
 @media(max-width:700px){main,header div{padding:10px}.cards{grid-template-columns:1fr 1fr;gap:6px}.metrics{grid-template-columns:1fr}.panel,article,#stations button{padding:10px}strong{font-size:21px}canvas{height:205px}label{flex-grow:1}input{min-width:0;width:100%}td,th{padding:5px}h2{font-size:16px}}
 #faltas{font-variant-numeric:tabular-nums;text-align:center;width:max-content;min-width:100%}#faltas td,#faltas th{padding:4px 5px;text-align:center}#faltas caption{text-align:left;padding:6px 0;font-weight:650}.pico{color:#804607}
+html{scroll-padding-top:12px}body{line-height:1.4}header div{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header h1{margin:4px 0}nav{display:flex;gap:5px;flex-wrap:wrap}nav a{border:1px solid #668b9f;color:#fff;text-decoration:none;border-radius:7px;font-size:14px;padding:7px 11px}nav a:hover,nav a:focus{background:#255773}
+#stations button{min-height:70px}#stations small{letter-spacing:.08em}#stations b{font-size:17px}#stations button[aria-pressed=true] small{color:#b5f1e6}
+#metrics article{display:flex;flex-direction:column;gap:4px}#metrics article>small:first-child{font-size:14px;font-weight:bold}.corte{font-size:12.5px;line-height:1.4;color:#35546a;border-top:1px solid #dfe8ec;margin-top:4px;padding-top:7px}
+#scope{margin:0 0 10px}.mono,#events,.rho{font-variant-numeric:tabular-nums}.escala{color:#34566b;font-size:12.5px;font-weight:500;letter-spacing:0;background:#edf3f7;border-radius:5px;display:inline-block;padding:3px 7px;margin-left:5px}
+#serie:focus-visible{outline:3px solid #b7720b}.titular{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:7px}.titular h2{margin:0}
+.filtros{display:flex;gap:9px;flex-wrap:wrap;margin:8px 0 10px}.filtros label{flex:1;min-width:145px}.filtros select{width:100%}
+#recuento{display:flex;gap:6px;flex-wrap:wrap}#recuento b{font-size:13px}#events tr:hover{background:#f6fafb}#events td:first-child{min-width:127px}#events td:last-child{width:12%}
+.low{background:#e8f0f7;color:#34526b}#criterio{margin-bottom:10px}.guia-prio{margin:8px 0 0;padding:9px 12px;background:#f7fafb}
+.duo{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.duo>section{min-width:0}.duo h2{margin-bottom:3px}.duo select{width:100%}
+.duo label{margin:10px 0;font-weight:600}.duo select{font-weight:400}.rho td,.rho th{text-align:center;border:2px solid white;padding:0}.rho td{width:14%}.rho th{padding:5px 2px;font-weight:bold;font-size:12px}.rho button{width:100%;height:35px;font-size:13px;letter-spacing:-.2px;padding:3px 0;border:0;border-radius:3px;background:transparent;color:inherit}
+.rho button[aria-pressed=true],.rho button:hover,.rho button:focus{outline:2px solid #172f4a;outline-offset:-2px;box-shadow:inset 0 0 0 4px #fff}.rho button[aria-pressed=true]{font-weight:bold}
+.lectura{background:#edf4f8;padding:10px 12px;border-left:3px solid #12756d;font-size:14px;margin:10px 0 6px}.extremos{display:flex;align-items:center;gap:8px;margin:7px 0 0;font-size:12px;color:#395265}.grad{height:8px;flex:1;background:linear-gradient(to right,#9a4024,#f7f9fa,#075470);border-radius:3px}
+#relaciones{font-weight:bold;margin:20px 0 10px}#corr{height:230px}#more{font-size:14px}a:focus-visible,summary:focus-visible{outline:3px solid #e79a29}
+@media(max-width:920px){.duo{grid-template-columns:minmax(0,1fr)}header div{gap:10px}.metrics{grid-template-columns:1fr}nav a{font-size:13px;padding:5px 8px}.metrics article{padding:10px 13px}}
+@media(max-width:500px){.filtros label{min-width:130px;font-size:12px}.filtros select{padding:7px 5px}#stations b{font-size:16px}#stations small{font-size:11px}.rho th{font-size:10px;letter-spacing:-.3px}.rho button{font-size:11px}#events td:first-child{min-width:77px}#incidentes table,#events{display:block;width:100%}
+#incidentes thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+#events tr{display:grid;grid-template-columns:1fr auto;gap:5px 4px;border-top:1px solid #d5e1e8;padding:10px 1px}
+#events td{display:block;width:auto;padding:0;border:0}
+#events td:first-child{font-weight:bold;grid-row:1;grid-column:1}
+#events td:last-child:not(:first-child){grid-row:1;grid-column:2}
+#events td:nth-child(2),#events td:nth-child(3){grid-column:1/-1}
+#events td:nth-child(3){font-size:12px;color:#3a586d}
+#events td:nth-child(3):before{content:"Detección · ";font-weight:bold}
+#events td:first-child:last-child{grid-column:1/-1}
+#incidentes .scroll{max-height:635px}#corr{height:180px}.escala{margin-left:0}#title{width:100%}}
 </style>
-<header><div><small>SIATA &nbsp; / &nbsp; CALIDAD DE DATOS &nbsp; · &nbsp; PROTOTIPO</small><h1>Cuatro estaciones, cinco meses</h1>1 dic 2025 – 30 abr 2026 &nbsp; · &nbsp; Análisis retrospectivo</div></header>
+<header><div><section><small>SIATA &nbsp; / &nbsp; CALIDAD DE DATOS &nbsp; · &nbsp; PROTOTIPO</small><h1>Cuatro estaciones, cinco meses</h1>1 dic 2025 – 30 abr 2026 &nbsp; · &nbsp; Análisis retrospectivo</section>
+<nav aria-label="Vistas"><a href="#stations">Salud</a><a href="#tiempo">Serie</a><a href="#incidentes">Revisión</a><a href="#relaciones">Relaciones</a><a id="ayudaLink" href="#ayuda">Ayuda</a></nav></div></header>
 <main><p id="loading">Cargando datos locales… Si esta vista no permite ejecutar scripts, descarga el HTML y ábrelo con Chrome o Edge.</p>
 <div id="stations" class="cards"></div>
 <div class="panel row"><label>Variable<select id="variable"></select></label><label>Periodo de los indicadores<select id="period"><option value="Periodo">Cinco meses</option><option value="2025-12">Diciembre</option><option value="2026-01">Enero</option><option value="2026-02">Febrero</option><option value="2026-03">Marzo</option><option value="2026-04" selected>Abril</option></select></label><button id="save">Descargar serie CSV ↓</button></div>
 <div id="metrics" class="cards metrics"></div>
-<details><summary>¿Qué explica los indicadores?</summary><p id="explica"></p><div class="scroll"><table id="faltas"></table></div><small>Se cuentan los minutos ausentes por mes y hora del reloj de la estación. Un tono más oscuro indica más minutos ausentes. El cero indica cobertura completa.</small></details>
-<div class="panel">
+<details><summary>Ver causas, desacuerdos y minutos ausentes por hora</summary><p id="explica"></p><div class="scroll"><table id="faltas"></table></div><small>Se cuentan los minutos ausentes por mes y hora del reloj de la estación. Un tono más oscuro indica más minutos ausentes. El cero indica cobertura completa.</small></details>
+<div class="panel" id="tiempo">
 <div class="row" id="dates"><h2 id="title">Serie por hora</h2><label>Desde<input id="start" type="date" min="2025-12-01" max="2026-04-30" value="2026-04-01"></label><label>Hasta<input id="end" type="date" min="2025-12-01" max="2026-04-30" value="2026-04-30"></label><button id="all">Todo</button></div>
 <div class="legend"><b style="color:#006962" id="observado">━ Observado</b>　<b class="pico" id="leyPico" hidden>◆ Pico de la velocidad media por minuto</b>　<span style="color:#5140a6" id="future">┄ Pronóstico a 1 h · banda objetivo del 90 %</span>　▧ Sin agregado　<span style="color:#a92b50">▲ Regla local</span>　<span style="color:#91530b">● SIATA</span>　<span id="madLabel" style="color:#40588d">▪ MAD</span></div>
-<canvas id="serie" role="img" aria-label="Serie horaria seleccionada con marcas de revisión"></canvas><div id="cursor" aria-live="polite"></div>
-<p id="note" class="muted"></p>
+<canvas id="serie" tabindex="0" aria-describedby="cursor" role="img" aria-label="Serie horaria seleccionada con marcas de revisión"></canvas><div id="cursor" aria-live="polite"></div>
+<p id="note" class="muted"></p><small class="muted" id="scope">Las fechas filtran esta serie y las horas para revisar. Las tarjetas conservan el periodo elegido arriba. Usa el puntero o las flechas ← → sobre el gráfico para leer cada hora.</small>
 <details id="precision"><summary>¿En qué condiciones falla el pronóstico?</summary><p id="resumenB"></p><div class="scroll" id="bandas"></div></details></div>
-<div class="panel"><div class="row"><h2>Horas para revisar</h2><select id="filter" aria-label="Tipo de señal"><option value="todas">Todas las señales</option><option value="hueco">Sin agregado</option><option value="local">Regla local</option><option value="siata">Bandera de SIATA</option><option value="mad">Método MAD</option></select>
-<select id="tipo" aria-label="Hipótesis de evento"><option value="">Todas las hipótesis</option><option>Comunicación</option><option>Adquisición</option><option>Sensor</option><option>Configuración</option><option>Evento físico</option><option>Indeterminado</option></select><select id="severity" aria-label="Prioridad"><option>Toda prioridad</option><option>Alta</option><option>Media</option></select></div><p class="muted">El tipo sugiere qué investigar primero. Una señal puede tener varias causas. La prioridad indica urgencia de revisión del dato.</p><div class="scroll"><table><thead><tr><th>Hora</th><th>Hipótesis por verificar</th><th>Detección</th><th>Prioridad</th></tr></thead><tbody id="events"></tbody></table></div><div class="row" id="markers"><small id="count"></small><button id="more">Mostrar más</button></div></div>
-<div class="panel"><div class="row"><h2>Lluvia 35 y nivel 803 · cinco meses</h2><select id="lag" aria-label="Transformación de series"><option value="nivel">Series originales</option><option value="sin_ciclo">Sin media por hora del día</option><option value="cambio">Cambio de nivel</option></select></div><p class="muted">Correlación de Spearman por rezago en minutos. Cada punto compara lluvia con el nivel posterior. Esta vista es independiente de la estación seleccionada.</p><canvas id="corr" style="height:160px" aria-label="Correlación de Spearman por rezago"></canvas><p id="desc"></p></div>
-<details><summary>Cómo leer los indicadores, banderas y horarios</summary>
+<div class="panel" id="incidentes">
+<div class="titular"><h2>Horas para revisar</h2><div id="recuento" aria-label="Horas por prioridad" aria-live="polite"></div></div>
+<p id="criterio" class="muted"></p>
+<div class="filtros">
+<label>Detección<select id="filter" aria-label="Tipo de señal"><option value="todas">Todas las señales</option><option value="hueco">Sin agregado</option><option value="local">Regla local</option><option value="siata">Bandera de SIATA</option><option value="mad">Método MAD</option></select></label>
+<label>Hipótesis<select id="tipo" aria-label="Hipótesis de evento"><option value="">Todas las hipótesis</option><option>Comunicación</option><option>Adquisición</option><option>Sensor</option><option>Configuración</option><option>Evento físico</option><option>Indeterminado</option></select></label>
+<label>Prioridad<select id="severity"><option>Toda prioridad</option><option>Alta</option><option>Media</option><option>Baja</option></select></label>
+<label>Orden<select id="orden"><option value="prioridad">Mayor prioridad</option><option value="fecha">Hora ascendente</option><option value="reciente">Más reciente</option></select></label></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Horas con señales de revisión"><table><thead><tr><th>Hora</th><th>Hipótesis por verificar</th><th>Detección</th><th>Prioridad</th></tr></thead><tbody id="events"></tbody></table></div>
+<div class="row" id="markers"><small id="count" aria-live="polite"></small><button id="more">Mostrar más</button></div>
+<details class="guia-prio"><summary>¿Cómo se ordena la revisión?</summary><p id="porQue"></p></details>
+</div>
+<h2 id="relaciones">Relaciones entre mediciones · cinco meses</h2>
+<p class="muted">Estas dos comparaciones usan periodos fijos y son independientes de la estación y las fechas elegidas arriba.</p>
+<div class="duo">
+<section class="panel"><h2>Matriz meteorológica · 367</h2>
+<p id="pares367" class="muted"></p>
+<label>Valores de cada variable<select id="ajuste"><option value="original">Series originales</option><option value="sin_ciclo">Sin media por hora del día</option></select></label>
+<div class="scroll"><table class="rho" id="matriz" aria-label="Correlaciones de Spearman de la estación 367"></table></div>
+<div class="extremos"><span>−1 · Inversa</span><span class="grad"></span><span>+1 · Directa</span></div>
+<p class="lectura" id="par" aria-live="polite"></p>
+<small class="muted">Selecciona una celda para comparar ambas versiones. El signo indica el sentido de la relación y el valor absoluto su intensidad.</small>
+<details class="guia-prio"><summary>Variables y método</summary><p>t · temperatura, h · humedad, pr · presión, vv · velocidad media del viento, vv_max · máxima, p · precipitación. Las direcciones se tratan aparte por ser circulares.</p><p>En el segundo modo se resta a cada variable la media de su hora del día antes de ordenar los valores. Se conservan las mismas horas completas y las observaciones en revisión. Los códigos de las demás vistas siguen disponibles en la ayuda.</p></details>
+</section>
+<section class="panel"><h2>Lluvia 35 y nivel 803</h2>
+<p class="muted">Spearman en bloques completos de cinco minutos, con código 1.</p>
+<label>Comparación por rezago<select id="lag" aria-label="Transformación de series"><option value="nivel">Series originales</option><option value="sin_ciclo">Sin media por hora del día</option><option value="cambio">Cambio de nivel</option></select></label>
+<canvas id="corr" role="img" aria-label="Correlación de Spearman por rezago en minutos"></canvas><p id="desc" class="lectura"></p>
+<small class="muted" id="metodoLag"></small></section>
+</div>
+<details id="ayuda"><summary>Cómo leer los indicadores, banderas y horarios</summary>
 <p>I1 muestra el porcentaje de minutos disponibles y el peor estado horario. Se aceptan 60 de 60 minutos. Hay alerta con 57 a 59 y estado crítico por debajo de 57, con racha de al menos 3 minutos o si falta nivel durante la ventana de lluvia previa. Una racha menor también puede generar alerta. La ventana de lluvia aplica solo a la 803. Por verificar indica contexto incompleto.</p>
 <p id="limits"></p><p>I2 compara minutos con dos dictámenes. I3 usa códigos de tiempo real del proveedor. La falta de objeciones no certifica la medición. Las alertas aquí son de calidad, sin uso como advertencia de riesgo.</p>
-<p>Se exige una hora completa para agregar. Los centinelas y minutos con varias lecturas no se promedian. Una colisión puede contar como presencia para I1. Las horas incompletas, niveles fuera del rango local y posibles eventos físicos tienen prioridad alta. Una hora puede reunir señales distintas. La tabla muestra la primera hipótesis según la prioridad de revisión. Hay que confirmarla con bitácoras u otra fuente. MAD marca desviaciones de más de 3,5 en el puntaje robusto respecto de los 60 minutos previos. Sin historia suficiente o con dispersión cero se abstiene. Se calcula para nivel, p1, temperatura, velocidad media y radiación.</p>
+<p>Se exige una hora completa para agregar. Los centinelas y minutos con varias lecturas no se promedian. Una colisión puede contar como presencia para I1. Las horas incompletas, niveles fuera del rango local y posibles eventos físicos tienen prioridad alta. Una hora puede reunir señales distintas. Se conserva una hipótesis principal por hora. Los controles pueden señalar minutos distintos dentro de esa misma hora. Hay que confirmarla con bitácoras u otra fuente. MAD marca desviaciones de más de 3,5 en el puntaje robusto respecto de los 60 minutos previos. Sin historia suficiente o con dispersión cero se abstiene. Se calcula para nivel, p1, temperatura, velocidad media y radiación.</p>
 <div id="dictionary" class="scroll"></div><p>Fuente · cuatro CSV suministrados para la prueba. Corte 30 de abril de 2026. Actualización del prototipo 19 de diciembre de 2026. Reloj de la 6004 en UTC. Las demás fechas siguen la marca original, sin conversión implícita. Perfil de reglas 0.3.</p></details>
 </main>
 <script>
@@ -33,7 +86,7 @@ const etiquetas={nivel:['Nivel','cm','Mediana'],p1:['Pluviómetro 1','mm','Suma'
 let D,c=803,v='nivel',inicio=0,fin=0,serie=[],limite=6
 function elegir(id){
  c=id
- $('tipo').value='';$('severity').selectedIndex=0;$('filter').value='todas'
+ $('tipo').value='';$('severity').selectedIndex=0;$('filter').value='todas';$('orden').value='prioridad'
  $('stations').innerHTML=[803,35,367,6004].map(k=>'<button aria-pressed="'+(k===c)+'" onclick="elegir('+k+')"><small>ESTACIÓN '+k+'</small><b>'+red[k][0]+'</b></button>').join('')
  $('variable').innerHTML=red[c][1].map(k=>'<option value="'+k+'">'+etiquetas[k][0]+' · '+k+'</option>').join('')
  $('dictionary').innerHTML='<h3>Estación '+c+'</h3><table><tr><th>Variable</th><th>Unidad</th><th>Agregado</th></tr>'+red[c][1].map(k=>'<tr><td>'+etiquetas[k][0]+' ('+k+')</td><td>'+etiquetas[k][1]+'</td><td>'+etiquetas[k][2]+'</td></tr>').join('')+'</table><table><tr><th>Código</th><th>Interpretación</th><th>Alcance</th><th>Calidad</th><th>Tiempo real</th></tr>'+D.codigos.filter(x=>+x.estacion===c).map(x=>'<tr><td>'+x.codigo+'</td><td>'+x.interpretacion+'</td><td>'+x.alcance+'</td><td>'+x.confiabilidad+'</td><td>'+x.tiempo_real+'</td></tr>').join('')+'</table>'
@@ -45,9 +98,14 @@ function ausencias(){
  const celda=n=>'<td style="background:'+(!n?'#f2f6fa':n<3?'#c5e6e3':n<15?'#83c9c7':n<60?'#317c84':'#124760')+';color:'+(n>=15?'white':'#17354a')+'">'+n+'</td>'
  $('faltas').innerHTML='<caption>Minutos ausentes · cinco meses · '+(c===6004?'UTC':'reloj del archivo')+'</caption><thead><tr><th>Mes</th>'+horas+'</tr></thead><tbody>'+a.map((fila,i)=>'<tr><th scope="row">'+meses[i]+'</th>'+fila.map(celda).join('')+'</tr>').join('')+'</tbody>'
 }
+function corte(k){
+ if(k==='I1')return 'Por hora · Aceptable 60/60. Alerta 57–59. Crítico con menos de 57 o ≥3 ausencias seguidas.'+(c===803?' También crítico si falta nivel con lluvia en las 3 h previas. Sin contexto, verificar.':'')
+ const [a,b]=D.limites[k]
+ return 'Aceptable ≥'+a+' %. Alerta desde '+b+' % hasta menos de '+a+' %. Crítico por debajo de '+b+' %.'
+}
 function tarjeta(t,q,e,p,peor=false){
  let color=e==='crítico'?'bad':e==='aceptable'?'':'warn'
- return '<article><small>'+t+'</small><div class="row"><strong>'+fmt(q,3)+' %</strong><b class="pill '+color+'">'+(peor?'Peor hora · '+(e==='crítico'?'crítica':e):e)+'</b></div><small>'+p+'</small></article>'
+ return '<article><small>'+t+'</small><div class="row"><strong>'+(q==null?'Sin base':fmt(q,3)+' %')+'</strong><b class="pill '+color+'">'+(peor?'Peor hora · '+(e==='crítico'?'crítica':e):e)+'</b></div><small>'+p+'</small><div class="corte">'+corte(t.slice(0,2))+'</div></article>'
 }
 function actualizar(){
  v=$('variable').value
@@ -55,7 +113,7 @@ function actualizar(){
  $('metrics').innerHTML=tarjeta('I1 · Cobertura del periodo',r.i1a,r.e1,'Horas críticas · '+r.criticas+' de '+fmt(r.horas,0)+' · Racha sin dato '+r.racha+' min',true)+tarjeta('I2 · Sin objeciones',r.i2,r.estado_i2,fmt(r.ambos_sin,0)+' de '+fmt(r.n,0)+' minutos comparables')+tarjeta('I3 · Oportunidad declarada',r.i3,r.estado_i3,fmt(r.tiempo_real,0)+' de '+fmt(r.base_i3,0)+' minutos')
  ausencias()
  $('explica').innerText='En el periodo de indicadores hay '+fmt(r.presentes,0)+' de '+fmt(r.esperados,0)+' minutos. Racha máxima acumulada de ausencia: '+r.racha+' min. '+(r.motivos?'Peor estado por '+r.motivos+' (I1a cobertura, I1b racha, I1c lluvia previa). ':'')+(c===803?r.sin_contexto+' min con contexto de lluvia incierto. ':'')+'Minutos objetados solo por SIATA: '+fmt(r.d_propia,0)+'. Solo por regla local: '+fmt(r.d_proveedor,0)+'. Por ambos: '+fmt(r.ambos_dudan,0)+'. Las fechas de la gráfica filtran la serie y los eventos, sin recalcular las tarjetas.'
- $('title').innerText=etiquetas[v][0]+' · '+etiquetas[v][1]+(c===6004?' · UTC':'')
+ $('title').innerHTML=etiquetas[v][0]+' · '+etiquetas[v][1]+(c===6004?' · UTC':'')+' <span class="escala">Eje lineal'+(v==='pr'?' · rango de presión':v.startsWith('dv')?' · 0 a 360°':'')+'</span>'
  inicio=(Date.parse($('start').value)-origen)/3600000
  fin=(Date.parse($('end').value)-origen+dia)/3600000
  if(!(inicio>=0&&fin<=3624&&inicio<fin)){serie=[];$('cursor').innerText='Elige un rango válido dentro de los cinco meses.'}
@@ -67,7 +125,7 @@ function actualizar(){
  $('save').disabled=!serie.length
  $('leyPico').hidden=v!=='vv'
  $('observado').innerText=v==='vv'?'━ Media horaria':'━ Observado'
- $('note').innerText=etiquetas[v][2]+' horaria · '+(c===6004?'UTC':'reloj del archivo')+'. '+(mostrarBanda?'Pronóstico retrospectivo en abril · '+(({arboles:'árboles',sin_lluvia:'referencia de 0 mm',arx:'autorregresión',dos_partes:'dos partes',media_semanal:'media semanal'})[modelo.modelo]||modelo.modelo)+'. Cobertura observada '+fmt(modelo.cobertura90*100,1)+' % en '+modelo.n_banda+' horas de abril.':modelo?'El pronóstico se muestra en abril.':v==='pr'?'Eje vertical ajustado al rango de presión. Sin pronóstico.':'Variable sin pronóstico.')
+ $('note').innerText=etiquetas[v][2]+(v==='vv_max'?' horario · ':' horaria · ')+(c===6004?'UTC':'reloj del archivo')+'. '+(mostrarBanda?'Pronóstico retrospectivo en abril · '+(({arboles:'árboles',sin_lluvia:'referencia de 0 mm',arx:'autorregresión',ets_ann:'suavizado exponencial',dos_partes:'dos partes',media_semanal:'media semanal'})[modelo.modelo]||modelo.modelo)+'. Cobertura observada '+fmt(modelo.cobertura90*100,1)+' % en '+modelo.n_banda+' horas de abril.':modelo?'El pronóstico se muestra en abril.':v==='pr'?'Eje vertical ajustado al rango de presión. Sin pronóstico.':'Variable sin pronóstico.')
  if(v==='vv' && serie.length){
    const pico=serie.reduce((k,a,i)=>a[14]!=null && (k<0 || a[14]>serie[k][14])?i:k,-1)
    if(pico>=0){
@@ -79,23 +137,38 @@ function actualizar(){
    const grupos=D.calibracion.filter(a=>a.variable===v)
    const mojadas=grupos.find(a=>a.grupo==='lluvia observada')
    if(mojadas)$('note').innerText+=' La banda solo cubrió '+mojadas.cubiertas+' de '+mojadas.n_banda+' horas con lluvia. No usar para alertas.'
-   $('resumenB').innerText='Abril completo. La banda usa los errores de los 28 días anteriores. El 90 % es una meta. El ancho indica la separación media entre límites. P90 es el percentil 90 de los cambios absolutos de diciembre y enero.'
+   $('resumenB').innerText='Abril completo. La banda usa los errores de los 28 días anteriores. El 90 % es una meta de cobertura, no una probabilidad de lluvia. El ancho indica la separación media entre límites. P90 es el percentil 90 de los cambios absolutos de diciembre y enero.'
    $('bandas').innerHTML='<table><tr><th>Condición</th><th>Dentro / horas</th><th>Cobertura</th><th>Ancho ('+etiquetas[v][1]+')</th></tr>'+grupos.map(a=>'<tr><td>'+a.grupo+'</td><td>'+a.cubiertas+' / '+a.n_banda+'</td><td>'+fmt(a.cobertura90*100,1)+' %</td><td>'+fmt(a.ancho,3)+'</td></tr>').join('')+'</table>'
  }
  limite=6;grafica();eventos()
 }
+function escalaLineal(min,max,forzar){
+ // Intervalos iguales, siempre con los extremos fuera del rango observado.
+ const unidad=10**Math.floor(Math.log10((max-min)/5))
+ const paso=forzar||[1,2,2.5,5,10].map(z=>z*unidad).find(z=>z>=(max-min)/5)
+ const lo=Math.floor(min/paso),hi=Math.ceil(max/paso)
+ const marcas=Array.from({length:hi-lo+1},(_,i)=>+(paso*(lo+i)).toFixed(8))
+ return {marcas,desde:marcas[0],hasta:marcas[marcas.length-1]}
+}
 function base(id,min,max,labels){
  const cv=$(id),g=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,ratio=window.devicePixelRatio||1
  cv.width=w*ratio;cv.height=h*ratio;g.scale(ratio,ratio)
- const x=f=>50+f*(w-65),y=n=>h-29-(n-min)/(max-min)*(h-56)
- g.font='11px system-ui';g.textAlign='right'
- for(let k=0;k<=4;k++){let n=min+(max-min)*k/4;g.fillStyle='#536776';g.fillText(fmt(n,max-min<2?2:1),44,y(n)+4);g.strokeStyle='#dce6ea';g.beginPath();g.moveTo(50,y(n));g.lineTo(w-15,y(n));g.stroke()}
+ const escala=escalaLineal(min,max,id==='corr' ? 0.1 : v.startsWith('dv')?90:null)
+ const {marcas,desde,hasta}=escala
+ const x=f=>50+f*(w-65),y=n=>h-29-(n-desde)/(hasta-desde)*(h-56)
+ g.font='12px Arial';g.textAlign='right'
+ for(const n of marcas){
+   g.fillStyle='#405869'
+   g.fillText(n.toLocaleString('es-CO',{maximumFractionDigits:3}),44,y(n)+4)
+   g.strokeStyle=n===0?'#91a9b8':'#dce6ea'
+   g.beginPath();g.moveTo(50,y(n));g.lineTo(w-15,y(n));g.stroke()
+ }
  labels.forEach((label,i)=>{g.textAlign=i===0?'left':i===labels.length-1?'right':'center';g.fillText(label,x(i/(labels.length-1)),h-7)})
  return {g,w,h,x,y}
 }
 function grafica(){
  const n=serie.length
- if(!n){$('serie').width=1;$('serie').onpointermove=null;return}
+ if(!n){$('serie').width=1;$('serie').onpointermove=null;$('serie').onkeydown=null;return}
  const nums=serie.flatMap(a=>[a[0],a[6],a[7],a[14]]).filter(a=>a!=null)
  const min=v==='pr'&&nums.length?Math.floor(Math.min(...nums))-1:Math.min(0,...nums),max=v.startsWith('dv')?360:v==='pr'&&nums.length?Math.ceil(Math.max(...nums))+1:Math.max(1,...nums)*1.04
  const ancho=$('serie').clientWidth
@@ -130,26 +203,75 @@ function grafica(){
   g.fillStyle='#91530b'
   serie.forEach((a,i)=>{if(a[14]!=null){g.save();g.translate(X(i),y(a[14]));g.rotate(Math.PI/4);g.fillRect(-2,-2,4,4);g.restore()}})
  }
- function mostrar(i){let [a,b,s,p,r,f,l,u]=serie[i];$('cursor').textContent=fecha(inicio+i)+' · '+fmt(a)+' '+etiquetas[v][1]+(v==='vv'&&serie[i][14]!=null?' · Pico '+fmt(serie[i][14])+' m/s a las '+serie[i][15]:'')+' · '+b+'/60 min · SIATA '+s+' · Local '+p+($('madLabel').hidden?'':' · MAD '+(serie[i][9]??'sin base'))+(f==null?'':' · Pronóstico '+fmt(f)+' ['+fmt(l)+', '+fmt(u)+']')}
+ let activo=n-1
+ function mostrar(i){activo=i;let [a,b,s,p,r,f,l,u]=serie[i];$('cursor').textContent=fecha(inicio+i)+' · '+fmt(a)+' '+etiquetas[v][1]+(v==='vv'&&serie[i][14]!=null?' · Pico '+fmt(serie[i][14])+' m/s a las '+serie[i][15]:'')+' · '+b+'/60 min · SIATA '+s+' · Local '+p+($('madLabel').hidden?'':' · MAD '+(serie[i][9]??'sin base'))+(f==null?'':' · Pronóstico '+fmt(f)+' ['+fmt(l)+', '+fmt(u)+']')}
  mostrar(n-1)
+ $('serie').onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+   e.preventDefault()
+   const paso=e.key==='ArrowLeft'?-1:1
+   mostrar(e.key==='Home'?0:e.key==='End'?n-1:Math.max(0,Math.min(n-1,activo+paso)))
+ }
  $('serie').onpointermove=e=>mostrar(Math.max(0,Math.min(n-1,Math.floor((e.offsetX-50)/paso))))
 }
 function eventos(){
  const filtro=$('filter').value,prior=$('severity').value,hipotesis=$('tipo').value,filas=[]
+ const orden=$('orden').value,colores={Alta:'bad',Media:'warn',Baja:'low'},rango={Alta:0,Media:1,Baja:2}
+ const totales={Alta:0,Media:0,Baja:0}
  serie.forEach(([z,b,s,p,r,f,l,u,pares,mad,cod,hip,evid,nivel],i)=>{
-  if(!hip || hipotesis && hipotesis!==hip || filtro==='hueco'&&z!=null || filtro==='local'&&!p || filtro==='siata'&&!s || filtro==='mad'&&!mad)return
-  if(prior!=='Toda prioridad'&&prior!==nivel)return
-  const motivo=[z==null?b+'/60 min':null,r,s?'SIATA '+cod+' ('+s+' min)':null,mad?'MAD ('+mad+' min)':null].filter(Boolean).join(' · ')
-  filas.push('<tr><td>'+fecha(inicio+i)+'</td><td><b>'+hip+'</b><br>'+evid+'</td><td>'+(motivo||'Contraste de variables')+'</td><td><b class="pill '+(nivel==='Alta'?'bad':'warn')+'">'+nivel+'</b></td></tr>')
+   if(!hip||hipotesis&&hipotesis!==hip||filtro==='hueco'&&z!=null||filtro==='local'&&!p||filtro==='siata'&&!s||filtro==='mad'&&!mad)return
+   totales[nivel]++
+   if(prior!=='Toda prioridad'&&prior!==nivel)return
+   const especial=hip==='Evento físico'?(v==='nivel'?'Ascenso >20 cm en 10 min y lluvia previa':'Viento >P99,9 con lluvia'):null
+   const motivo=[especial,z==null?b+'/60 min':null,r,s?'SIATA '+cod+' ('+s+' min)':null,mad?'MAD ('+mad+' min)':null].filter(Boolean).join(' · ')
+   const tipo=hip==='Evento físico'?0:z==null?1:r&&r.includes('RANGO')?2:3
+   const html='<tr><td>'+fecha(inicio+i)+'</td><td><b>'+hip+'</b><br>'+evid+'</td><td>'+(motivo||'Contraste de variables')+'</td><td><b class="pill '+colores[nivel]+'">'+nivel+'</b></td></tr>'
+   filas.push({i,tipo,nivel:rango[nivel],html})
  })
- $('events').innerHTML=filas.slice(0,limite).join('');$('count').innerText=filas.length+' horas en el rango · '+Math.min(limite,filas.length)+' visibles';$('more').hidden=filas.length<=limite
+ filas.sort((a,b)=>orden==='fecha'?a.i-b.i:orden==='reciente'?b.i-a.i:a.nivel-b.nivel||a.tipo-b.tipo||a.i-b.i)
+ $('recuento').innerHTML=Object.entries(totales).map(([n,k])=>'<b class="pill '+colores[n]+'">'+n+' · '+fmt(k,0)+'</b>').join('')
+ $('criterio').innerText='Totales por prioridad para la señal y la hipótesis seleccionadas. Las hipótesis requieren confirmación. Ninguna marca elimina mediciones.'
+ $('events').innerHTML=filas.length?filas.slice(0,limite).map(r=>r.html).join(''):'<tr><td colspan="4">Sin horas para estos filtros.</td></tr>'
+ $('count').innerText=filas.length+' horas en el rango · '+Math.min(limite,filas.length)+' visibles'
+ $('more').hidden=filas.length<=limite
+}
+let parElegido=[0,3]
+function matriz(){
+ const m=D.matriz,cols=m.columnas,ajuste=$('ajuste').value
+ const [i,j]=parElegido
+ $('pares367').innerText='Spearman · '+fmt(m.n,0)+' horas completas comunes a seis variables.'
+ const nombre=k=>etiquetas[cols[k]][0]
+ const encabezado='<thead><tr><th scope="col">ρ</th>'+cols.map((a,k)=>'<th scope="col" title="'+nombre(k)+'">'+a+'</th>').join('')+'</tr></thead>'
+ function celda(r,a,b){
+   if(r==null)return '<td>—</td>'
+   const color=r<0?[154,64,36]:[7,84,112],peso=Math.abs(r)
+   const fondo=color.map((c,k)=>Math.round([247,249,250][k]*(1-peso)+c*peso))
+   const claridad=fondo.map(z=>z/255).map(z=>z<=.04045?z/12.92:((z+.055)/1.055)**2.4)
+   const luminancia=claridad[0]*.2126+claridad[1]*.7152+claridad[2]*.0722
+   const num=fmt(r,2),seleccion=i===a&&j===b
+   const aria=nombre(a)+' y '+nombre(b)+' · '+num
+   return '<td style="background:rgb('+fondo.join(',')+');color:'+(luminancia<.179?'white':'#000')+'"><button type="button" data-fila="'+a+'" data-col="'+b+'" aria-pressed="'+seleccion+'" aria-label="'+aria+'" title="'+aria+'">'+num+'</button></td>'
+ }
+ $('matriz').innerHTML=encabezado+'<tbody>'+m[ajuste].map((fila,k)=>'<tr><th scope="row">'+cols[k]+'</th>'+fila.map((r,l)=>celda(r,k,l)).join('')+'</tr>').join('')+'</tbody>'
+ $('par').innerHTML='<b>'+nombre(i)+' × '+nombre(j)+'</b><br>Original '+fmt(m.original[i][j],3)+' · Sin ciclo diario '+fmt(m.sin_ciclo[i][j],3)+'. '+(i===j?'Cada variable se compara consigo misma.':'Una asociación por sí sola no establece la causa.')
+}
+function seleccionarPar(e){
+ const b=e.target.closest('button[data-fila]')
+ if(!b)return
+ const {fila,col}=b.dataset
+ parElegido=[Number(fila),Number(col)]
+ matriz()
+ $('matriz').querySelector('button[aria-pressed="true"]').focus({preventScroll:true})
 }
 function relacion(){
  const a=D.rezagos.filter(x=>x.serie===$('lag').value&&x.mes===0)
- const {g,x,y}=base('corr',-.25,.25,$('corr').clientWidth<520?['0','60','120','180 min']:['0','30','60','90','120','150','180 min'])
+ const {g,x,y}=base('corr',-.3,.3,$('corr').clientWidth<520?['0','60','120','180 min']:['0','30','60','90','120','150','180 min'])
  g.strokeStyle='#006962';g.lineWidth=2;g.beginPath();a.forEach((r,i)=>g.lineTo(x(i/36),y(r.rho)));g.stroke()
  let top=a.reduce((b,r)=>r.rho>b.rho?r:b)
- $('desc').innerText='Máximo ρ = '+fmt(top.rho,3)+' a '+top.rezago_min+' min · '+top.pares+' pares. Asociación exploratoria, sin inferir causalidad.'
+ g.fillStyle='#b45017';g.beginPath();g.arc(x(top.rezago_min/180),y(top.rho),4,0,Math.PI*2);g.fill()
+ const transformacion={nivel:'Se usan los acumulados y niveles originales.',sin_ciclo:'Se resta a ambas series su media por hora del día.',cambio:'Se compara lluvia con la diferencia de nivel entre bloques consecutivos.'}
+ $('metodoLag').innerText=transformacion[$('lag').value]+' Un rezago positivo compara lluvia con nivel posterior. Eje vertical lineal ampliado de −0,30 a 0,30. Spearman puede ir de −1 a 1. Relojes supuestos síncronos.'
+ $('desc').innerText='Máximo ρ = '+fmt(top.rho,3)+' a '+top.rezago_min+' min · '+fmt(top.pares,0)+' pares. Asociación exploratoria, sin inferir causalidad.'
 }
 async function iniciar(){
  const bytes=Uint8Array.from(atob('__DATOS__'),x=>x.charCodeAt(0))
@@ -159,11 +281,16 @@ async function iniciar(){
  $('period').onchange=()=>{let m=$('period').value;if(m==='Periodo')return $('all').click()
  $('start').value=m+'-01';let t=new Date(m+'-01');t.setUTCMonth(t.getUTCMonth()+1,0);$('end').value=t.toISOString().slice(0,10);actualizar()}
  $('all').onclick=()=>{$('start').value='2025-12-01';$('end').value='2026-04-30';$('period').value='Periodo';actualizar()}
- for(let id of ['variable','start','end'])$(id).onchange=actualizar
- $('filter').onchange=$('tipo').onchange=$('severity').onchange=()=>{limite=6;eventos()}
+ $('variable').onchange=()=>{$('tipo').value='';$('filter').value='todas';$('severity').selectedIndex=0;actualizar()}
+ for(let id of ['start','end'])$(id).onchange=actualizar
+ $('orden').onchange=$('filter').onchange=$('tipo').onchange=$('severity').onchange=()=>{limite=6;eventos()}
  $('more').onclick=()=>{limite+=30;eventos()};$('lag').onchange=relacion
  $('save').onclick=()=>{let texto=['hora,estacion,variable,valor,minutos,siata,propia,regla,pronostico,inferior,superior,pares,mad,codigos,tipo,evidencia,prioridad'+(v==='vv'?',pico_vv,minuto_pico':''),...serie.map((a,i)=>[fecha(inicio+i),c,v,...a].map(z=>typeof z==='string'?'"'+z.replaceAll('"','""')+'"':z).join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv'}));a.download='serie_'+c+'_'+v+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
- elegir(803);relacion();window.onresize=()=>{grafica();relacion()}
+ $('porQue').innerText='Alta para horas incompletas, nivel fuera del rango local, posibles eventos físicos o si el proveedor o la regla local objetan al menos '+D.carga_alta+' minutos por separado. Baja para una objeción genérica de SIATA o una desviación MAD durante menos de '+D.aviso_breve+' minutos, sin otra señal ni regla local. Las demás se revisan con prioridad media. En empates se muestran primero eventos físicos, huecos y rangos, luego las demás horas en orden cronológico. Son criterios provisionales de carga de trabajo.'
+ $('ajuste').onchange=matriz
+ $('matriz').onclick=seleccionarPar
+ $('ayudaLink').onclick=()=>{$('ayuda').open=true}
+ elegir(803);matriz();relacion();window.onresize=()=>{grafica();relacion()}
 }
 iniciar()
 </script></html>
