@@ -34,6 +34,8 @@ Abre **Explorar el tablero** para cambiar de estación y consultar los eventos. 
 
 ## Cómo ejecutarlo
 
+**Versión de entrega** · `v1.0.0` identifica el conjunto de código, informes y agregados. El [perfil de concordancia](src/concordancia.py) mantiene su propia versión `0.3`. Para volver a esta entrega en un clon limpio, usa `git switch --detach v1.0.0`.
+
 Para abrir el tablero desde la raíz, ejecutar `python reproducir.py --abrir`. Para estudiar el análisis, abrir `revision.ipynb` con Jupyter o VS Code. El ejemplo de C permite cambiar el corte de nivel sin alterar los resultados publicados.
 
 Para volver a ejecutar el cuaderno con las tablas publicadas, instala las dependencias y usa `jupyter nbconvert --to notebook --execute --inplace revision.ipynb`. El interruptor `REGENERAR` empieza apagado. Así se pueden consultar las salidas y reproducir el recorrido sin tener acceso a los CSV privados.

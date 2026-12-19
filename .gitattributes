@@ -2,4 +2,5 @@
 /resultados/*.csv text eol=lf
 /resultados/*.json text eol=lf
 /docs/contraste_803.md text eol=lf
+/docs/auditoria_portal.csv text eol=lf
 /tablero/salud.html text eol=lf

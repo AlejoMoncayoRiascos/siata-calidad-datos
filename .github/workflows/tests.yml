@@ -34,3 +34,34 @@ jobs:
         run: python -m unittest -v
       - name: Ejecutar el cuaderno con los agregados públicos
         run: jupyter nbconvert --execute --to notebook --output-dir="$RUNNER_TEMP" --ExecutePreprocessor.timeout=180 revision.ipynb
+
+  version:
+    name: Etiquetar la versión comprobada
+    needs: pruebas
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'AlejoMoncayoRiascos/siata-calidad-datos' &&
+      startsWith(github.event.head_commit.message, 'chore(release): v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Crear la etiqueta sin mover una existente
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MENSAJE: ${{ github.event.head_commit.message }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          titulo="$(sed -n '1p' <<< "$MENSAJE")"
+          etiqueta="${titulo#chore(release): }"
+          [[ "$titulo" == "chore(release): $etiqueta" && "$etiqueta" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          api="repos/$GITHUB_REPOSITORY/git"
+          if actual=$(gh api "$api/ref/tags/$etiqueta" --jq '.object.sha' 2>/dev/null); then
+            test "$actual" = "$GITHUB_SHA"
+          else
+            gh api --method POST "$api/refs" -f ref="refs/tags/$etiqueta" -f sha="$GITHUB_SHA" --jq '.ref'
+          fi
+          test "$(gh api "$api/ref/tags/$etiqueta" --jq '.object.sha')" = "$GITHUB_SHA"
