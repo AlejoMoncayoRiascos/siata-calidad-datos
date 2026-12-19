@@ -1,0 +1,11 @@
+data/raw/
+Estacion_*.csv
+__pycache__/
+*.pyc
+.env
+.env.*
+.venv/
+.ipynb_checkpoints/
+*.pem
+*.key
+local/
