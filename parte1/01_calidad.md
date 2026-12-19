@@ -84,7 +84,7 @@ Para este análisis, mi punto de partida es el archivo que recibí de SIATA. Lo 
 
 ## Una lectura en revisión para tres usuarios
 
-En la estación 803 encontré **−2,5 cm** con `calidad = 1`. El archivo ya contiene ese valor. Según la [guía 110, tabla 2, p. 5](https://datos.siata.gov.co/api/access/datafile/75421#page=5), el código 1 indica que SIATA considera confiable la lectura en tiempo real. Propongo añadir mi propia bandera `REVISION_NIVEL_NEGATIVO` cuando el nivel sea menor que cero. Antes de aprobar su uso como profundidad, verificaría la referencia del fondo. El signo por sí solo no explica la causa.
+En la estación 803 encontré **−2,5 cm** con `calidad = 1`. El archivo ya contiene ese valor. Según la [guía 110, tabla 2, p. 5](https://datos.siata.gov.co/api/access/datafile/75421#page=5), el código 1 indica que SIATA considera confiable la lectura en tiempo real. Registro el signo como contexto. En el [perfil I2 de la 803](02_indicadores.md), −2,5 cm activa `NEGATIVO` por estar bajo −2 cm. Entre −2 y 0 cm, sin incluir cero, conservo una nota descriptiva sin objeción por magnitud. Antes de aprobar su uso como profundidad, verificaría la referencia del fondo. El signo por sí solo no explica la causa.
 
 - **Investigador.** Entregaría el valor original, la hora, ambas banderas y la regla que abrió la revisión. Así puede decidir si incluye la lectura en su análisis y documentar el motivo.
 - **Operador.** Marcaría la lectura en revisión junto a la última observación aceptada y su hora. Mostraría la tasa de cambio solo entre lecturas comparables, con el tiempo transcurrido y los umbrales aplicables. Pediría contrastar otras señales antes de interpretar el valor.
@@ -92,4 +92,4 @@ En la estación 803 encontré **−2,5 cm** con `calidad = 1`. El archivo ya con
 
 *Cómo comprobar el ejemplo.* Con el CSV original de la estación 803 en `data/raw/`, ejecutar desde la raíz `python -m src.auditar_nivel_803`. El bloque `contexto_retrospectivo` del [diagnóstico](../src/auditar_nivel_803.py) cuenta los registros con valor exacto de −2,5 cm y código 1. La bandera adicional y los mensajes son propuestas propias para esta prueba.
 
-[Cómo construí estas respuestas con apoyo de IA](../MANIFIESTO_IA.md#calidad-del-dato)
+[Cómo construí estas respuestas con apoyo de IA](../MANIFIESTO_IA.md)

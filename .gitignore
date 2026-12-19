@@ -1,5 +1,4 @@
 data/raw/
-Estacion_*.csv
 __pycache__/
 *.pyc
 .env
@@ -11,3 +10,7 @@ __pycache__/
 local/
 C3_objetados_803.csv
 PowerBI/
+data/portal/
+*Estacion_*.csv
+*.pfx
+*.p12

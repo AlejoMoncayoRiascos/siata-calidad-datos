@@ -1,6 +1,6 @@
 # Consumo opcional en Power BI
 
-El [tablero HTML](../tablero/salud.html) funciona con los agregados incluidos. Power BI es una opción para el seguimiento interno de calidad. En modo [Importación](https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data), el informe consulta una copia que debe actualizarse. Mantendría la alerta hidrológica en el centro local.
+El [tablero HTML](https://alejomoncayoriascos.github.io/siata-calidad-datos/tablero/salud.html) funciona con los agregados incluidos. Power BI es una opción para el seguimiento interno de calidad. En modo [Importación](https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data), el informe consulta una copia que debe actualizarse. Mantendría la alerta hidrológica en el centro local.
 
 ## Atajo para la demostración
 

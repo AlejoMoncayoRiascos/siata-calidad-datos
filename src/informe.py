@@ -72,7 +72,7 @@ Entre −1 y −5 cm el cambio absoluto de I2 es de {num(abs(u['-1']['i2']-u['-5
 
 ## Tarea C · Dos métodos y una etiqueta débil
 
-- **C1.** Aplico el [perfil de tres reglas](../parte1/I2_I3.md) sobre nivel y lluvia sin imputación. La diferencia a diez minutos en seco se distingue del diagnóstico auxiliar a un minuto. La persistencia y las pruebas de coherencia de las otras redes se documentan en [1.6](../parte1/03_estandares.md).
+- **C1.** Aplico el [perfil de tres reglas](../parte1/02_indicadores.md) sobre nivel y lluvia sin imputación. La diferencia a diez minutos en seco se distingue del diagnóstico auxiliar a un minuto. La persistencia y las pruebas de coherencia de las otras redes se documentan en [1.6](../parte1/03_estandares.md).
 - **C2.** Calculo el valor absoluto del puntaje Z modificado usando la mediana y la desviación absoluta mediana (MAD) de los 60 minutos estrictamente anteriores. Si 0,67448975 × abs(nivel − mediana) / MAD supera 3,5 marco el minuto. El [NIST, apartado 1.3.5.17](https://itl.nist.gov/div898/handbook/eda/section3/eda35h.htm) documenta el criterio exploratorio. La ventana móvil es una adaptación local. Faltantes, historia insuficiente o MAD nula dejan {num(info['sin_base_mad_con_nivel'])} minutos con nivel sin puntuación.
 - **C3.** Restrinjo los tres cruces a los mismos minutos con contexto local suficiente, etiqueta interpretable y MAD calculable. El primer método predice y el segundo sirve de comparación. Un positivo es una solicitud de revisión. La precisión divide las objeciones conjuntas entre las del primero. La exhaustividad divide las conjuntas entre las del segundo.
 
@@ -84,7 +84,7 @@ El detector estadístico encuentra más objeciones de la fuente y genera más co
 
 **Casos para arbitraje.** En {num(info['patrones_siata_regla_mad'].get('001',0))} minutos solo MAD objeta, en {num(info['patrones_siata_regla_mad'].get('010',0))} solo la regla determinista y en {num(info['patrones_siata_regla_mad'].get('100',0))} solo SIATA. Contrastar episodios completos con lluvia, nivel de referencia y bitácoras. El archivo JSON incluye los ocho patrones en el orden SIATA, regla y MAD, con 1 para objeción.
 
-[Definiciones y literatura](../parte1/I2_I3.md) · [Código](../src/indicadores.py) · [Cálculos](../resultados/contraste_803.json) · [Tabla mensual](../resultados/indicadores.csv)
+[Definiciones y literatura](../parte1/02_indicadores.md) · [Código](../src/indicadores.py) · [Cálculos](../resultados/contraste_803.json) · [Tabla mensual](../resultados/indicadores.csv)
 
 Documento generado mediante `python -m src.informe` desde la raíz.
 """

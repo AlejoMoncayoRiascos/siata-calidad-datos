@@ -2,9 +2,9 @@
 
 **Alejandro Moncayo Riascos** · 1 de diciembre de 2025 a 30 de abril de 2026
 
-**[Explorar el tablero](tablero/salud.html)** · [Cuaderno de trabajo](revision.ipynb) · [Análisis de la Parte 2](docs/analisis.md) · [Manifiesto de IA](MANIFIESTO_IA.md)
+**[Explorar el tablero](https://alejomoncayoriascos.github.io/siata-calidad-datos/tablero/salud.html)** · [Cuaderno de trabajo](revision.ipynb) · [Análisis de la Parte 2](docs/analisis.md) · [Manifiesto de IA](MANIFIESTO_IA.md)
 
-Para interactuar, descarga el archivo `salud.html` y ábrelo en Chrome o Edge. La captura de esta página es estática. El tablero funciona sin conexión, sin instalar Python y sin los CSV originales.
+Abre **Explorar el tablero** para cambiar de estación y consultar los eventos. Para usarlo sin conexión, descarga el [HTML autónomo](tablero/salud.html) y ábrelo en Chrome o Edge.
 
 ## Resumen ejecutivo
 
@@ -19,7 +19,7 @@ Para interactuar, descarga el archivo `salud.html` y ábrelo en Chrome o Edge. L
 | Parte 1 | Aplicación en la Parte 2 |
 | --- | --- |
 | [1.1–1.2 · Calidad y capas](parte1/01_calidad.md) | A · [Perfil de las cuatro estaciones](resultados/perfil.csv) |
-| [1.3–1.4 · Cobertura](parte1/02_indicadores.md) e [indicadores de validez y oportunidad](parte1/I2_I3.md) | B y F · [Series, pronósticos y tablero](docs/analisis.md) |
+| [1.3–1.4 · Tres indicadores y cálculo](parte1/02_indicadores.md) | B y F · [Series, pronósticos y tablero](docs/analisis.md) |
 | [1.5–1.6 · Normas y controles](parte1/03_estandares.md) | C y D · [Anomalías](docs/contraste_803.md) y [relaciones](resultados/rezagos.csv) |
 | [1.7–1.8 · Arquitectura y Git](parte1/04_arquitectura.md) | E · [Producción](docs/produccion.md) y pruebas automáticas |
 | [1.9 · Auditoría](parte1/05_auditoria.md) y [1.10–1.12 · Alertas y referentes](parte1/06_alertas.md) | F · [Boceto](tablero/boceto.md), límites y trazabilidad |

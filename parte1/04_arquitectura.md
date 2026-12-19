@@ -51,7 +51,7 @@ El centro agrupa las tramas por intervalos breves, conserva sus límites y enví
 
 ### Qué se perdería al cortar en medianoche
 
-La [regla de escalón](../src/nivel.py) consulta diez minutos de historia de nivel y los 120 minutos anteriores de lluvia. Se compararon tres ejecuciones sobre la malla de la 803 y la 35, conservando los relojes de los archivos bajo el supuesto de sincronía de [I2](I2_I3.md). Es una prueba de equivalencia de cálculo. La cercanía hidrológica y los husos de esas dos estaciones quedan por confirmar.
+La [regla de escalón](../src/nivel.py) consulta diez minutos de historia de nivel y los 120 minutos anteriores de lluvia. Se compararon tres ejecuciones sobre la malla de la 803 y la 35, conservando los relojes de los archivos bajo el supuesto de sincronía de [I2](02_indicadores.md). Es una prueba de equivalencia de cálculo. La cercanía hidrológica y los husos de esas dos estaciones quedan por confirmar.
 
 | Procesamiento | Minutos con escalón | Minutos candidatos sin contexto | Objeciones comunes con SIATA | I2 |
 | --- | ---: | ---: | ---: | ---: |
@@ -82,7 +82,7 @@ La [regla de escalón](../src/nivel.py) consulta diez minutos de historia de niv
 
 Mantendría un catálogo en Azure SQL con propietario, red, estación, sensor, vigencia de calibración, coordenadas, procedencia, licencia, frecuencia, unidad y zona horaria. El [diccionario inicial](../docs/diccionario.json) distingue códigos por red. Añadiría vigencia y estado de confirmación. Cada ejecución enlaza objetos de entrada y sus huellas, commit, imagen, parámetros, versión de reglas, incidentes, recuentos y manifiesto de salida. Así se puede reconstruir qué evidencia tenía el operador en un instante y qué se corrigió después.
 
-**Publicación.** La API expondría por estación, variable y rango temporal el valor, unidad, fecha de observación, revisión, calidad y última actualización. Solicitudes paginadas y descargas masivas separadas. Para el público ofrecería archivos autorizados con licencia, diccionario y versión. Para calidad, [I1](02_indicadores.md), [I2 e I3](I2_I3.md) con sus bases y motivos. [Power BI](../docs/consumo_power_bi.md) importaría agregados aprobados. El prototipo de la prueba es el [tablero HTML](../tablero/salud.html) y se puede abrir sin licencia de BI.
+**Publicación.** La API expondría por estación, variable y rango temporal el valor, unidad, fecha de observación, revisión, calidad y última actualización. Solicitudes paginadas y descargas masivas separadas. Para el público ofrecería archivos autorizados con licencia, diccionario y versión. Para calidad, [I1](02_indicadores.md), [I2 e I3](02_indicadores.md) con sus bases y motivos. [Power BI](../docs/consumo_power_bi.md) importaría agregados aprobados. El prototipo de la prueba es el [tablero HTML](../tablero/salud.html) y se puede abrir sin licencia de BI.
 
 **Metas propuestas.** El [RPO](https://csrc.nist.gov/glossary/term/recovery_point_objective) acota la pérdida de datos en tiempo y el [RTO](https://csrc.nist.gov/glossary/term/recovery_time_objective) el tiempo de restablecimiento. Estos objetivos de diseño requieren aprobación y pruebas. No son compromisos de SIATA ni garantías del proveedor.
 
