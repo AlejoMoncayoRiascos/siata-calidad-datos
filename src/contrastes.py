@@ -80,7 +80,7 @@ def ejecutar():
     l,m,n = [leer(c).reindex(INDICE) for c in (35,367,803)]
     out = Path('resultados')
     for nom, filas in [('lluvia_comun',lluvia_comun(l,m)),('nivel_mensual',nivel_mensual(n))]:
-        pd.DataFrame(filas).to_csv(out/(nom+'.csv'),index=False,float_format='%.6f')
+        pd.DataFrame(filas).to_csv(out/(nom+'.csv'),index=False,float_format='%.6f', lineterminator="\n")
     dia = m.loc['2026-03-05']
     hora = dia.loc['2026-03-05 14']
     r = n.loc['2026-03-14']
@@ -113,7 +113,7 @@ def ejecutar():
                      mm_p1_dia=lluvias.p1.sum(min_count=1440),mm_p2_dia=lluvias.p2.sum(min_count=1440),
                      minutos_codigo1=lluvias.calidad.eq(1).sum()))
     (out/'contrastes.json').write_text(json.dumps(datos,default=lambda x:x.item(),indent=2,
-                                                 allow_nan=False)+'\n',encoding='utf8')
+                                                 allow_nan=False)+'\n',encoding='utf8', newline="\n")
 
 
 if __name__=='__main__':

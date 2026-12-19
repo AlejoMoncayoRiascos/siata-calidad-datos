@@ -119,5 +119,5 @@ def diagnostico():
 if __name__ == '__main__':
     out = Path('resultados/negativos_803.json')
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps(diagnostico(),indent=2,default=int,allow_nan=False)+'\n',encoding='utf8')
+    out.write_text(json.dumps(diagnostico(),indent=2,default=int,allow_nan=False)+'\n',encoding='utf8', newline="\n")
     print(out)

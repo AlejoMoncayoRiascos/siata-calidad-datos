@@ -54,6 +54,20 @@ class Series(unittest.TestCase):
 
 
 class Pronostico(unittest.TestCase):
+    def test_ciclo_preserva_simetrias_sin_confundir_horas(self):
+        from src.pronostico import ciclo_horario
+        reloj = pd.date_range('2025-12-31', periods=48, freq='h')
+        seno, coseno = ciclo_horario(reloj)
+        horas = np.arange(24)
+        np.testing.assert_array_equal(seno[:24], seno[(12 - horas) % 24])
+        np.testing.assert_array_equal(coseno[:24], coseno[(-horas) % 24])
+        for eje in (seno, coseno):
+            self.assertEqual(len(np.unique(eje)), 13)
+            np.testing.assert_array_equal(eje[:24], eje[24:])
+        self.assertEqual(len(set(zip(seno, coseno))), 24)
+        np.testing.assert_array_equal(seno[:24:6], [0., 1., 0., -1.])
+        np.testing.assert_array_equal(coseno[:24:6], [1., 0., -1., 0.])
+
     def test_error_de_intervalo(self):
         from src.pronostico import puntuacion
         y = pd.Series([-1., 0., 1., 3.])

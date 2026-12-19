@@ -1,0 +1,5 @@
+# Mantener en disco los mismos saltos de línea que en las salidas regeneradas.
+/resultados/*.csv text eol=lf
+/resultados/*.json text eol=lf
+/docs/contraste_803.md text eol=lf
+/tablero/salud.html text eol=lf

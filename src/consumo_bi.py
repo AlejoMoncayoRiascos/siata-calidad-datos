@@ -47,7 +47,7 @@ def ejecutar():
         "nivel_803_media_simple_pct_solo_para_contraste": float(nivel.i2.mean()) if nivel.i2.notna().any() else None,
     }
     destino = carpeta / "control_bi.json"
-    destino.write_text(json.dumps(salida, indent=2, allow_nan=False) + "\n", encoding="utf8")
+    destino.write_text(json.dumps(salida, indent=2, allow_nan=False) + "\n", encoding="utf8", newline="\n")
     print(destino)
 
 
@@ -57,7 +57,7 @@ def exportar():
     destino = Path("PowerBI")
     destino.mkdir(exist_ok=True)
     mensual, _ = conciliar(pd.read_csv(origen / "indicadores.csv", dtype={k: str for k in CLAVE}))
-    mensual[CLAVE + ["periodo"] + CONTEOS].to_csv(destino / "CalidadMes.csv", index=False)
+    mensual[CLAVE + ["periodo"] + CONTEOS].to_csv(destino / "CalidadMes.csv", index=False, lineterminator="\n")
     for fuente, nombre in [("series", "SerieHora"), ("modelos", "Pronosticos"), ("rezagos", "Rezagos")]:
         (destino / (nombre+".csv")).write_bytes((origen / (fuente+".csv")).read_bytes())
 

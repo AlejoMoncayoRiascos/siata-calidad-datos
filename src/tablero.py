@@ -54,7 +54,7 @@ def generar():
         gz.write(raw)
     carga = base64.b64encode(buffer.getvalue()).decode()
     html = Path('tablero/plantilla.html').read_text(encoding='utf8')
-    Path('tablero/salud.html').write_text(html.replace('__DATOS__', carga),encoding='utf8')
+    Path('tablero/salud.html').write_text(html.replace('__DATOS__', carga),encoding='utf8', newline="\n")
 
 
 if __name__ == '__main__':

@@ -143,5 +143,5 @@ def informe():
 if __name__ == '__main__':
     out = Path('resultados/reglas.json')
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps(informe(), default=int, indent=2, allow_nan=False)+'\n', encoding='utf-8')
+    out.write_text(json.dumps(informe(), default=int, indent=2, allow_nan=False)+'\n', encoding='utf-8', newline="\n")
     print(out)

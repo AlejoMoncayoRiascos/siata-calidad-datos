@@ -43,11 +43,19 @@ def referencias(y, variable):
     return modelos
 
 
+def ciclo_horario(indice):
+    """Mantener los empates del reloj antes de que los árboles elijan sus cortes."""
+    fase = 2 * np.pi * indice.hour.to_numpy() / 24
+    # Hay 13 niveles de seno y 13 de coseno para 24 horas. Evitar residuos
+    # que separan horas simétricas. La suma convierte -0.0 en +0.0.
+    return np.sin(fase).round(12) + 0., np.cos(fase).round(12) + 0.
+
+
 def ajustar(y, variable):
     """Solo y(t-1), y(t-24) y reloj. No usa calidad futura ni relleno de huecos."""
-    fase = 2 * np.pi * y.index.hour / 24
+    seno, coseno = ciclo_horario(y.index)
     x = pd.DataFrame(dict(uno=1., anterior=y.shift(1), ayer=y.shift(24),
-                          seno=np.sin(fase), coseno=np.cos(fase)), index=y.index)
+                          seno=seno, coseno=coseno), index=y.index)
     apto = x.notna().all(axis=1)
     modelo = 'dos_partes' if variable == 'p1' else 'arboles'
     sal = pd.DataFrame(index=y.index, columns=['arx', modelo], dtype=float)

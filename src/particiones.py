@@ -76,7 +76,7 @@ def ejecutar():
     datos = evaluar(nivel.nivel, lluvia, nivel.calidad)
     destino = Path("resultados/particiones_803.json")
     destino.parent.mkdir(exist_ok=True)
-    destino.write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    destino.write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n")
     print(destino)
 
 

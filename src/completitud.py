@@ -113,5 +113,5 @@ if __name__ == "__main__":
     salida = auditar(Path("data/raw"))
     destino = Path("resultados/completitud.json")
     destino.parent.mkdir(exist_ok=True)
-    destino.write_text(json.dumps(salida, indent=2)+"\n", encoding="utf-8")
+    destino.write_text(json.dumps(salida, indent=2)+"\n", encoding="utf-8", newline="\n")
     print(destino)

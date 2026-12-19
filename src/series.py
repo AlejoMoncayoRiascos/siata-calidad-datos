@@ -68,7 +68,7 @@ def ejecutar():
     mojado = par.loc[par.max(axis=1).gt(0)]
     resumen = dict(pares=len(par), rho=par.p1.rank().corr(par.p2.rank()),
                    pares_con_lluvia=len(mojado), rho_con_lluvia=mojado.p1.rank().corr(mojado.p2.rank()))
-    (OUT/'relacion_35.json').write_text(json.dumps(resumen, indent=2)+'\n', encoding='utf8')
+    (OUT/'relacion_35.json').write_text(json.dumps(resumen, indent=2)+'\n', encoding='utf8', newline="\n")
     for c in REDES:
         d = leer(c)
         original = pd.read_csv(next(Path('data/raw').glob(f'*_{c}_*.csv')),
@@ -137,12 +137,12 @@ def ejecutar():
                 **(perfil(y) if v not in DIRECCION else {})))
     segmentos = pd.DataFrame(huecos)
     segmentos.groupby(['estacion','variable','mes','hora_inicio','duracion_min']).size().rename(
-        'episodios').to_csv(OUT/'huecos.csv')
+        'episodios').to_csv(OUT/'huecos.csv', lineterminator="\n")
     series = pd.concat(tablas).rename_axis('hora').reset_index()
     for nombre, datos in [('series', series), ('perfil', fichas), ('modelos', modelos),
                           ('calibracion', calibracion),
                           ('metodos', contraste), ('codigos', codigos)]:
-        pd.DataFrame(datos).to_csv(OUT / (nombre+'.csv'), index=False, float_format='%.6f')
+        pd.DataFrame(datos).to_csv(OUT / (nombre+'.csv'), index=False, float_format='%.6f', lineterminator="\n")
 
 
 if __name__ == '__main__':

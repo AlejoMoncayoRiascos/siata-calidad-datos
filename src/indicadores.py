@@ -116,11 +116,11 @@ def ejecutar():
             if c==803:
                 info=diagnostico(d,m,control)
                 (DESTINO/'contraste_803.json').write_text(json.dumps(info,ensure_ascii=False,
-                    indent=2,allow_nan=False)+'\n',encoding='utf8')
+                    indent=2,allow_nan=False)+'\n',encoding='utf8', newline="\n")
             for fecha,g in [('Periodo',m),*m.groupby(m.index.to_period('M'))]:
                 filas.append(dict(version=VERSION,estacion=c,variable=v,periodo=str(fecha),**resumen(g)))
     salida=pd.DataFrame(filas)
-    salida.to_csv(DESTINO/'indicadores.csv',index=False,float_format='%.9f')
+    salida.to_csv(DESTINO/'indicadores.csv',index=False,float_format='%.9f', lineterminator="\n")
     print(salida.loc[salida.estacion.eq(803),['periodo','n','ambos_sin','d_proveedor',
                         'd_propia','ambos_dudan','i2','kappa','i3']].to_string(index=False))
 

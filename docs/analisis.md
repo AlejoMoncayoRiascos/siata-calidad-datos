@@ -64,14 +64,16 @@ Al 5 %, ADF rechaza raíz unitaria en nivel y lluvia. KPSS no rechaza la hipóte
 3. Para lluvia separo probabilidad de ocurrencia y cantidad positiva con clasificador y regresión gamma de árboles. Su producto estima la media, mientras que el MAE favorece la mediana. La estructura se inspira en [Sloughter et al. (2007)](https://doi.org/10.1175/MWR3441.1). Aquí se dispone de rezagos locales y se usan árboles en lugar del ensamble meteorológico del artículo.
 4. [Origen móvil](https://doi.org/10.1016/S0169-2070%2800%2900065-0) cada hora. Reajusto al comenzar febrero, marzo y abril, usando solo meses anteriores desde diciembre. Selecciono por menor MAE de febrero, uso marzo para iniciar la calibración y evalúo abril en horas comunes. Los rezagos y la banda se actualizan al avanzar el reloj. La revisión se diseñó después de conocer los resultados previos de abril, así que hace falta otro periodo para confirmar el desempeño.
 
+**El reloj como predictor.** A las 03:00 y a las 09:00 el seno del ciclo diario es el mismo. En la primera ejecución hubo 21 valores de seno en Windows y 22 en Linux. Un árbol puede separar horas por residuos numéricos. En un ensayo con el código de 2e5949b, igualar solo el seno de esas dos horas reprodujo en Linux los errores medios absolutos de Windows para nivel y lluvia a seis decimales. Para respetar todas las simetrías redondeo las dos coordenadas del reloj a 12 decimales antes del ajuste. La [prueba de simetría](../tests/test_series.py) exige 13 valores por eje y 24 pares horarios distintos. Los datos observados mantienen su precisión.
+
 MAE es la media de errores absolutos. RMSE es la raíz del promedio de errores cuadrados. [MASE](https://doi.org/10.1016/j.ijforecast.2006.03.001) divide el MAE por el cambio absoluto medio entre horas contiguas de diciembre y enero. Queda indefinido si la escala es cero. La mejora contrasta el MAE con la persistencia **de abril** sobre las mismas horas.
 
 | Serie y unidad | Selección de febrero | Horas | MAE | RMSE | MASE | Mejora |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Nivel, cm | Árboles | 717 | 0,592 | 0,859 | 0,250 | 5,1 % |
+| Nivel, cm | Árboles | 717 | 0,591 | 0,858 | 0,250 | 5,3 % |
 | Lluvia, mm | Cero | 720 | 0,276 | 2,183 | 0,798 | 35,5 % |
-| Temperatura, °C | Árboles | 720 | 0,457 | 0,794 | 0,613 | 41,4 % |
-| Radiación, W/m² | Árboles | 646 | 48,495 | 96,617 | 0,666 | 44,3 % |
+| Temperatura, °C | Árboles | 720 | 0,456 | 0,795 | 0,612 | 41,5 % |
+| Radiación, W/m² | Árboles | 646 | 48,492 | 96,617 | 0,666 | 44,3 % |
 
 ### B5 · ¿Cuándo deja de proteger la banda del 90 %?
 
@@ -81,14 +83,14 @@ Para cada modelo calculo el percentil 90 de errores absolutos previos en los úl
 
 | Selección | Dentro / evaluadas | Cobertura | Ancho medio | IS90 | Condición de mayor interés |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Nivel | 669/717 | 93,3 % | 6,13 cm | 7,25 | 14/19 tras cambios rápidos |
+| Nivel | 669/717 | 93,3 % | 6,48 cm | 7,66 | 14/19 tras cambios rápidos |
 | Lluvia | 658/720 | 91,4 % | 0,017 mm | 5,51 | 35/64 si llovió la hora anterior |
-| Temperatura | 651/720 | 90,4 % | 2,04 °C | 3,87 | 57/73 tras cambios rápidos |
-| Radiación | 566/646 | 87,6 % | 219,22 W/m² | 295,83 | 289/320 en franja diurna y 277/326 en nocturna |
+| Temperatura | 652/720 | 90,6 % | 2,06 °C | 3,88 | 58/73 tras cambios rápidos |
+| Radiación | 566/646 | 87,6 % | 219,27 W/m² | 296,49 | 289/320 en franja diurna y 277/326 en nocturna |
 
-Cambio rápido significa que el último cambio absoluto ya conocido supera el percentil 90 de diciembre y enero, 2,725 cm o 1,796 °C. Una hora de nivel carece de contexto para ese desglose. En radiación el ancho medio es 442,52 W/m² de día y 0,029 de noche. La franja nocturna resulta demasiado estrecha. En nivel la persistencia obtiene IS90 de 4,58 con ancho 2,56 cm. La ganancia puntual de los árboles tiene un costo en la incertidumbre.
+Cambio rápido significa que el último cambio absoluto ya conocido supera el percentil 90 de diciembre y enero, 2,725 cm o 1,796 °C. Una hora de nivel carece de contexto para ese desglose. En radiación el ancho medio es 442,63 W/m² de día y 0,029 de noche. La franja nocturna resulta demasiado estrecha. En nivel la persistencia obtiene IS90 de 4,58 con ancho 2,56 cm. La ganancia puntual de los árboles tiene un costo en la incertidumbre.
 
-**La trampa de pronosticar cero.** En 673 horas la banda se reduce a un punto. Solo incluye 2 de 64 horas con lluvia observada. Esta partición retrospectiva describe fallos, sin usarla para escoger modelos, por el sesgo de condicionar al resultado que explican [Lerch et al. (2017)](https://doi.org/10.1214/16-STS588). Para ocurrencia, Brier promedia el cuadrado de la diferencia entre la probabilidad estimada y el indicador de lluvia en **todas** las horas. El modelo de dos partes obtiene 0,0628 frente a 0,0810 de la frecuencia histórica de entrenamiento. Su RMSE es 2,128 mm y su MAE 0,368 mm.
+**La trampa de pronosticar cero.** En 673 horas la banda se reduce a un punto. Solo incluye 2 de 64 horas con lluvia observada. Esta partición retrospectiva describe fallos, sin usarla para escoger modelos, por el sesgo de condicionar al resultado que explican [Lerch et al. (2017)](https://doi.org/10.1214/16-STS588). Para ocurrencia, Brier promedia el cuadrado de la diferencia entre la probabilidad estimada y el indicador de lluvia en **todas** las horas. El modelo de dos partes obtiene 0,0630 frente a 0,0810 de la frecuencia histórica de entrenamiento. Su RMSE es 2,126 mm y su MAE 0,362 mm.
 
 **Dos grupos de 64 horas.** Para p1, lluvia significa un acumulado horario mayor que cero. El [cruce del cuaderno, B5–B6](../revision.ipynb) usa la [serie horaria](../resultados/series.csv) y calcula el rezago antes de filtrar abril. Solo 31 horas pertenecen a ambos grupos.
 

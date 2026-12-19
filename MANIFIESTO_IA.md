@@ -1,6 +1,6 @@
 # Manifiesto de uso de inteligencia artificial
 
-**Alejandro Moncayo Riascos · Prueba SIATA · 18 de diciembre de 2026**
+**Alejandro Moncayo Riascos · Prueba SIATA · 19 de diciembre de 2026**
 
 ## Qué delegué y por qué
 
@@ -29,7 +29,11 @@ Propuse descartar el pronóstico de cero y su banda como disparadores de una ale
 
 ## Qué comprobé personalmente
 
-Abrí el HTML, probé la interacción, observé que GitHub mostraba el código al entrar al archivo y activé GitHub Pages. Pedí validar el enlace público. La revisión externa de la versión 97448b9 describió un clon limpio y 61 pruebas. Codex repitió el cálculo y el contraste de salidas en su entorno. Mi comprobación directa se limita al tablero y a la activación de Pages. No atribuyo a mi equipo las ejecuciones de terceros.
+Abrí el HTML, probé la interacción, observé que GitHub mostraba el código al entrar al archivo y activé GitHub Pages. Pedí validar el enlace público. La revisión externa de la versión 97448b9 describió un clon limpio y 61 pruebas.
+
+El 19 de diciembre ejecuté desde VS Code en Windows la verificación de la versión 2e5949b con Python 3.13.5 y una ayuda preparada por Codex. Las cuatro huellas SHA-256 coincidieron y pasaron las 65 pruebas. El cotejo terminó con código 1. Consulté el registro y encontré 20 archivos que solo cambiaban en los saltos de línea y cuatro con diferencias de contenido. Eran las tablas de modelos, calibración y series, y el HTML. El clon quedó limpio. El cotejo excluyó el portal.
+
+Ejecuté además el diagnóstico sugerido por Codex. Al comparar con Linux coincidieron las firmas de las cuatro series horarias. El seno de la hora dio 21 valores distintos en Windows y 22 en Linux. Tras redondear las dos coordenadas del reloj a 12 decimales coincidieron sus firmas. Codex reprodujo la diferencia en los errores de los árboles, corrigió la codificación del reloj, unificó los saltos de línea y añadió pruebas. En Linux pasaron 67 pruebas y coincidieron los 24 archivos. Falta confirmar la versión corregida en Windows.
 
 ## Qué significa el historial
 

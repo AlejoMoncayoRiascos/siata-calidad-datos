@@ -3,6 +3,7 @@ import argparse
 import base64
 import gzip
 from hashlib import sha256
+from itertools import zip_longest
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -32,6 +33,13 @@ def abrir():
     webbrowser.open((RAIZ / "tablero/salud.html").as_uri())
 
 
+def partes_tablero(texto):
+    """Separar la plantilla de los datos para no comparar la compresión de gzip."""
+    prefijo, datos = texto.split(b"atob('", 1)
+    carga, sufijo = datos.split(b"')", 1)
+    return prefijo, gzip.decompress(base64.b64decode(carga, validate=True)), sufijo
+
+
 def comparar(publicado, nuevo):
     """Informa cambios de formato por separado de una diferencia de contenido."""
     if not publicado.is_file() or not nuevo.is_file():
@@ -43,14 +51,52 @@ def comparar(publicado, nuevo):
     if a == b:
         return "solo fin de línea"
     if publicado.suffix == ".html":
-        # La implementación de gzip puede variar. Comparar también la plantilla.
-        def contenido(texto):
-            prefijo, datos = texto.split(b"atob('", 1)
-            carga, sufijo = datos.split(b"')", 1)
-            return prefijo, gzip.decompress(base64.b64decode(carga, validate=True)), sufijo
-        if contenido(a) == contenido(b):
+        if partes_tablero(a) == partes_tablero(b):
             return "misma plantilla y datos, distinta compresión o fin de línea"
     return "diferente"
+
+
+def primer_cambio(publicado, nuevo):
+    """Mostrar un fragmento de la primera diferencia en las salidas agregadas."""
+    a, b = (p.read_bytes().replace(b"\r\n", b"\n") for p in (publicado, nuevo))
+    lugar = ""
+    if publicado.suffix == ".html":
+        for nombre, x, y in zip(("plantilla", "datos", "plantilla"), partes_tablero(a), partes_tablero(b)):
+            if x != y:
+                a, b = x, y
+                lugar = nombre + ", "
+                break
+    for n, (x, y) in enumerate(zip_longest(a.splitlines(True), b.splitlines(True)), 1):
+        if x == y:
+            continue
+        x, y = (s.decode("utf8", errors="backslashreplace") if s is not None else "<sin línea>" for s in (x, y))
+        i = next((k for k, (u, v) in enumerate(zip_longest(x, y)) if u != v), 0)
+        zona = slice(max(0, i - 35), i + 45)
+        return f"{lugar}línea {n}, columna {i+1} · publicado {x[zona]!r} · generado {y[zona]!r}"
+
+
+def cotejar(raiz, carpeta, archivos):
+    """El formato y la integridad del contenido se informan por separado."""
+    exactos = formato = problemas = 0
+    for p in sorted(archivos):
+        a, b = raiz / p, carpeta / p
+        estado = comparar(a, b)
+        if estado == "idéntico":
+            exactos += 1
+            continue
+        if estado == "diferente":
+            problemas += 1
+            estado += " · " + primer_cambio(a, b)
+        elif estado == "falta archivo":
+            problemas += 1
+            estado += " publicado" if not a.is_file() else " generado"
+        else:
+            formato += 1
+        print(p.as_posix(), estado, flush=True)
+    print(f"Coincidencia byte a byte · {exactos}/{len(archivos)}", flush=True)
+    print(f"Solo formato · {formato} · Diferentes o faltantes · {problemas}", flush=True)
+    if problemas:
+        raise SystemExit("Hay diferencias de contenido o archivos ausentes. Revisar el detalle anterior.")
 
 
 def verificar(origen, portal=None):
@@ -93,13 +139,7 @@ def verificar(origen, portal=None):
         for raiz in (RAIZ, carpeta):
             archivos.update(p.relative_to(raiz) for p in (raiz / "resultados").iterdir()
                             if p.is_file() and (portal or p.name != "portal.csv"))
-        control = {p: comparar(RAIZ / p, carpeta / p) for p in sorted(archivos)}
-        for p, estado in control.items():
-            if estado != "idéntico":
-                print(p, estado)
-        print(f"Coincidencia byte a byte · {list(control.values()).count('idéntico')}/{len(control)}")
-        if any(estado in ("diferente", "falta archivo") for estado in control.values()):
-            raise SystemExit("Hay diferencias de contenido. Revisar los archivos indicados.")
+        cotejar(RAIZ, carpeta, archivos)
         filas = pd.read_csv(carpeta / "resultados/indicadores.csv")
         nivel = filas.loc[(filas.estacion == 803) & (filas.periodo == "Periodo")].iloc[0]
         print(f"Nivel 803 · cinco meses · I2 {nivel.i2:.3f} %")

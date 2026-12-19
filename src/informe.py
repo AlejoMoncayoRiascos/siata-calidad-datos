@@ -88,7 +88,7 @@ El detector estadístico encuentra más objeciones de la fuente y genera más co
 
 Documento generado mediante `python -m src.informe` desde la raíz.
 """
-    Path('docs/contraste_803.md').write_text(texto,encoding='utf8')
+    Path('docs/contraste_803.md').write_text(texto,encoding='utf8', newline="\n")
 
 
 if __name__=='__main__':

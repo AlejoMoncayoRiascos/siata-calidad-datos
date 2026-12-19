@@ -49,4 +49,4 @@ if __name__=='__main__':
     cli.add_argument('--carpeta',type=Path,help='Copia de los originales públicos con nombre ID.csv')
     df = pd.DataFrame(cotejar(cli.parse_args().carpeta))
     print(df.groupby('estacion')[['filas','diferencias']].sum())
-    df.to_csv('resultados/portal.csv',index=False,float_format='%.3f')
+    df.to_csv('resultados/portal.csv',index=False,float_format='%.3f', lineterminator="\n")

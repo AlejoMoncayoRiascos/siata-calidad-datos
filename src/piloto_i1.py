@@ -148,14 +148,14 @@ def ejecutar():
                     if c!=803:
                         t[['con_lluvia_previa','observados_con_lluvia','contexto_incierto']]=np.nan
                     filas.append(t)
-    pd.concat(filas).to_csv(SALIDA/'horas.csv',index=False,float_format='%.6f')
-    pd.DataFrame(resumen).to_csv(SALIDA/'carga.csv',index=False)
+    pd.concat(filas).to_csv(SALIDA/'horas.csv',index=False,float_format='%.6f', lineterminator="\n")
+    pd.DataFrame(resumen).to_csv(SALIDA/'carga.csv',index=False, lineterminator="\n")
     errores = []
     for c,v,op in [(35,'p1','suma'),(35,'p2','suma'),(803,'nivel','max'),
                    (367,'t','media'),(6004,'radiacion','media')]:
         errores.extend(ensayo(datos[c],v,op))
-    pd.DataFrame(errores).to_csv(SALIDA/'errores.csv',index=False,float_format='%.8f')
-    pd.DataFrame(rezagos(lluvia,datos[803])).to_csv(SALIDA/'rezagos.csv',index=False,float_format='%.8f')
+    pd.DataFrame(errores).to_csv(SALIDA/'errores.csv',index=False,float_format='%.8f', lineterminator="\n")
+    pd.DataFrame(rezagos(lluvia,datos[803])).to_csv(SALIDA/'rezagos.csv',index=False,float_format='%.8f', lineterminator="\n")
 
 
 if __name__=='__main__':

@@ -34,7 +34,7 @@ Abre **Explorar el tablero** para cambiar de estación y consultar los eventos. 
 
 Para abrir el tablero desde la raíz, ejecutar `python reproducir.py --abrir`. Para estudiar el análisis, abrir `revision.ipynb` con Jupyter o VS Code. El ejemplo de C permite cambiar el corte de nivel sin alterar los resultados publicados.
 
-Para regenerar todo, usar Python 3.12, instalar `python -m pip install -r requirements.txt` y guardar sin modificar los cuatro originales en `data/raw/`. Mantener el nombre entregado por el evaluador.
+Para regenerar todo, usar Python 3.12 o 3.13, instalar `python -m pip install -r requirements.txt` y guardar sin modificar los cuatro originales en `data/raw/`. Mantener el nombre entregado por el evaluador.
 
 - `Estacion_meteorologica_367_2025-12-01_2026-04-30.csv`
 - `Estacion_nivel_803_2025-12-01_2026-04-30.csv`
@@ -51,7 +51,9 @@ El comando ejecuta las pruebas, calcula las tablas de los cuatro CSV, prepara la
 
 Con las dependencias instaladas, ejecutar `python reproducir.py --verificar`. También se puede indicar otra carpeta con los cuatro originales, por ejemplo `python reproducir.py --verificar "C:\SIATA\datos"`.
 
-La verificación comprueba las cuatro huellas completas, ejecuta las pruebas en una carpeta temporal con las salidas vacías y compara **24 archivos** con la copia local del repositorio. Son 22 tablas o resúmenes en `resultados/`, el informe de la 803 y el HTML. Distingue igualdad byte a byte, cambios de fin de línea o compresión y diferencias de contenido. Un dato distinto, un archivo faltante o una prueba fallida interrumpen la verificación con código de error.
+La verificación comprueba las cuatro huellas completas, ejecuta las pruebas en una carpeta temporal con las salidas vacías y compara **24 archivos** con la copia local del repositorio. Son 22 tablas o resúmenes en `resultados/`, el informe de la 803 y el HTML.
+
+Las salidas usan saltos de línea LF. El programa distingue coincidencias exactas, cambios de formato y diferencias de contenido. Solo admite como formato los saltos CRLF frente a LF y la compresión del tablero cuando coinciden la plantilla y los datos descomprimidos. Si detecta un cambio de contenido muestra el primer fragmento distinto por archivo. Una prueba fallida, un dato distinto o un archivo faltante producen un código de error. Para diagnosticarlo, conservar la salida anterior al resumen y el identificador del commit.
 
 Para incluir el archivo 25, `portal.csv`, añadir `--portal data/portal` con las 20 descargas públicas nombradas según el [inventario](docs/cortes_portal.csv). Las capturas, los textos escritos a mano y la carpeta local de Power BI quedan fuera de este cotejo. Para identificar la versión comprobada, consultar `git rev-parse HEAD` y `git status --short` en una copia limpia.
 

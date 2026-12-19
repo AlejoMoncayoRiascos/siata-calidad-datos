@@ -56,6 +56,37 @@ class Reproceso(unittest.TestCase):
 
 
 class CotejoDeEntregables(unittest.TestCase):
+    def test_separa_formato_de_cambio_real_y_detalla_el_archivo(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from reproducir import cotejar
+
+        with TemporaryDirectory() as d:
+            a, b = Path(d)/"publicado", Path(d)/"generado"
+            p, q = Path("resultados/dato.csv"), Path("resultados/control.json")
+            for raiz in (a, b):
+                (raiz / p.parent).mkdir(parents=True)
+            (a/p).write_bytes(b"n\n9\n")
+            (b/p).write_bytes(b"n\r\n9\r\n")
+            (a/q).write_bytes(b'{"rho": 0.123456789012345}\n')
+            (b/q).write_bytes(b'{"rho": 0.123456789012346}\r\n')
+            with redirect_stdout(StringIO()) as salida:
+                with self.assertRaises(SystemExit):
+                    cotejar(a, b, {p, q})
+            registro = salida.getvalue()
+            self.assertIn("resultados/dato.csv solo fin de línea", registro)
+            self.assertIn("resultados/control.json diferente", registro)
+            self.assertIn("0.123456789012345", registro)
+            self.assertIn("0.123456789012346", registro)
+            self.assertIn("Solo formato · 1 · Diferentes o faltantes · 1", registro)
+            with redirect_stdout(StringIO()):
+                cotejar(a, b, {p})
+                (b/p).unlink()
+                with self.assertRaises(SystemExit):
+                    cotejar(a, b, {p})
+
     def test_faltante_formato_y_dato_alterado(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
@@ -74,7 +105,7 @@ class CotejoDeEntregables(unittest.TestCase):
     def test_html_distingue_compresion_datos_y_plantilla(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
-        from reproducir import comparar
+        from reproducir import comparar, primer_cambio
         import base64
         import gzip
         def ejemplo(texto, fecha):
@@ -87,5 +118,7 @@ class CotejoDeEntregables(unittest.TestCase):
             self.assertIn("compresión",comparar(a,b))
             b.write_bytes(ejemplo(b"2",2))
             self.assertEqual(comparar(a,b),"diferente")
+            self.assertIn("datos, línea 1",primer_cambio(a,b))
             b.write_bytes(b"x"+a.read_bytes())
             self.assertEqual(comparar(a,b),"diferente")
+            self.assertIn("plantilla, línea 1",primer_cambio(a,b))
