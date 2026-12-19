@@ -1,5 +1,11 @@
 """Un comando para la prueba. Ejecutar sin argumentos para regenerar."""
+import argparse
+import base64
+import gzip
+from hashlib import sha256
 from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
 import subprocess
 import sys
 import webbrowser
@@ -14,19 +20,105 @@ PASOS = [
 ]
 
 
-def ejecutar():
+def ejecutar(carpeta=RAIZ):
     for modulo in PASOS:
         print("Ejecutando", modulo, flush=True)
-        subprocess.run([sys.executable, "-m", modulo], cwd=RAIZ, check=True)
-    print("Listo. Abrir tablero/salud.html")
+        subprocess.run([sys.executable, "-m", modulo], cwd=carpeta, check=True)
+    if carpeta == RAIZ:
+        print("Listo. Abrir tablero/salud.html")
 
 
 def abrir():
     webbrowser.open((RAIZ / "tablero/salud.html").as_uri())
 
 
+def comparar(publicado, nuevo):
+    """Informa cambios de formato por separado de una diferencia de contenido."""
+    if not publicado.is_file() or not nuevo.is_file():
+        return "falta archivo"
+    a, b = publicado.read_bytes(), nuevo.read_bytes()
+    if a == b:
+        return "idéntico"
+    a, b = (texto.replace(b"\r\n", b"\n") for texto in (a, b))
+    if a == b:
+        return "solo fin de línea"
+    if publicado.suffix == ".html":
+        # La implementación de gzip puede variar. Comparar también la plantilla.
+        def contenido(texto):
+            prefijo, datos = texto.split(b"atob('", 1)
+            carga, sufijo = datos.split(b"')", 1)
+            return prefijo, gzip.decompress(base64.b64decode(carga, validate=True)), sufijo
+        if contenido(a) == contenido(b):
+            return "misma plantilla y datos, distinta compresión o fin de línea"
+    return "diferente"
+
+
+def verificar(origen, portal=None):
+    """Reconstruye sin llevar a la copia ningún resultado ya calculado."""
+    from src.reglas import HUELLAS, REDES
+    import pandas as pd
+
+    with TemporaryDirectory(prefix="siata-") as temporal:
+        carpeta = Path(temporal)
+        for patron in ("src/*.py", "tests/*.py", "reproducir.py", "docs/diccionario.json",
+                       "docs/cortes_portal.csv", "tablero/plantilla.html"):
+            for archivo in RAIZ.glob(patron):
+                destino = carpeta / archivo.relative_to(RAIZ)
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(archivo, destino)
+
+        datos = carpeta / "data/raw"
+        datos.mkdir(parents=True)
+        for codigo, huella in HUELLAS.items():
+            nombre = f"Estacion_{REDES[codigo][0]}_{codigo}_2025-12-01_2026-04-30.csv"
+            archivo = origen / nombre
+            if not archivo.is_file() or sha256(archivo.read_bytes()).hexdigest() != huella:
+                raise SystemExit(f"Revisar nombre o SHA-256 de {nombre}")
+            shutil.copyfile(archivo, datos / nombre)
+            print(f"SHA-256 correcto · {codigo} · {huella}", flush=True)
+
+        ejecutar(carpeta)
+        if portal:
+            subprocess.run([sys.executable, "-m", "src.portal", "--carpeta", str(portal.resolve())],
+                           cwd=carpeta, check=True)
+        else:
+            print("Portal externo sin ejecutar. Se excluye portal.csv.")
+        for archivo in datos.glob("*.csv"):
+            esperada = HUELLAS[int(archivo.stem.split('_')[2])]
+            for ruta in (archivo, origen / archivo.name):
+                if sha256(ruta.read_bytes()).hexdigest() != esperada:
+                    raise SystemExit(f"Entrada modificada · {archivo.name}")
+
+        archivos = {Path("tablero/salud.html"), Path("docs/contraste_803.md")}
+        for raiz in (RAIZ, carpeta):
+            archivos.update(p.relative_to(raiz) for p in (raiz / "resultados").iterdir()
+                            if p.is_file() and (portal or p.name != "portal.csv"))
+        control = {p: comparar(RAIZ / p, carpeta / p) for p in sorted(archivos)}
+        for p, estado in control.items():
+            if estado != "idéntico":
+                print(p, estado)
+        print(f"Coincidencia byte a byte · {list(control.values()).count('idéntico')}/{len(control)}")
+        if any(estado in ("diferente", "falta archivo") for estado in control.values()):
+            raise SystemExit("Hay diferencias de contenido. Revisar los archivos indicados.")
+        filas = pd.read_csv(carpeta / "resultados/indicadores.csv")
+        nivel = filas.loc[(filas.estacion == 803) & (filas.periodo == "Periodo")].iloc[0]
+        print(f"Nivel 803 · cinco meses · I2 {nivel.i2:.3f} %")
+        print("Verificación técnica completa. Los cuatro originales conservan su SHA-256.")
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--abrir"]:
+    cli = argparse.ArgumentParser(description=__doc__)
+    acciones = cli.add_mutually_exclusive_group()
+    acciones.add_argument("--abrir", action="store_true", help="Abrir el tablero publicado en disco")
+    acciones.add_argument("--verificar", nargs="?", type=Path, const=RAIZ/"data/raw",
+                          metavar="CARPETA", help="Comparar desde cero con los CSV de esta carpeta")
+    cli.add_argument("--portal", type=Path, help="Añadir al cotejo los 20 CSV públicos locales")
+    args = cli.parse_args()
+    if args.portal and not args.verificar:
+        cli.error("--portal requiere --verificar")
+    if args.abrir:
         abrir()
+    elif args.verificar:
+        verificar(args.verificar, args.portal)
     else:
         ejecutar()

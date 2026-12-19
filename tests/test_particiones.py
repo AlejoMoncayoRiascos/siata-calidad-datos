@@ -53,3 +53,39 @@ class Reproceso(unittest.TestCase):
         self.assertEqual(r["continuo"], r["con_historia"])
         self.assertEqual(r["continuo"]["i2"], r["dias_aislados"]["i2"])
         self.assertEqual(r["continuo"]["ambos_dudan"] - r["dias_aislados"]["ambos_dudan"], 2)
+
+
+class CotejoDeEntregables(unittest.TestCase):
+    def test_faltante_formato_y_dato_alterado(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from reproducir import comparar
+        with TemporaryDirectory() as d:
+            a, b = Path(d)/"a.csv", Path(d)/"b.csv"
+            a.write_bytes(b"n\n9\n")
+            self.assertEqual(comparar(a,b),"falta archivo")
+            b.write_bytes(a.read_bytes())
+            self.assertEqual(comparar(a,b),"idéntico")
+            b.write_bytes(b"n\r\n9\r\n")
+            self.assertEqual(comparar(a,b),"solo fin de línea")
+            b.write_bytes(b"n\n0\n")
+            self.assertEqual(comparar(a,b),"diferente")
+
+    def test_html_distingue_compresion_datos_y_plantilla(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from reproducir import comparar
+        import base64
+        import gzip
+        def ejemplo(texto, fecha):
+            carga = base64.b64encode(gzip.compress(texto, mtime=fecha))
+            return b"atob('" + carga + b"')"
+        with TemporaryDirectory() as d:
+            a, b = Path(d)/"a.html", Path(d)/"b.html"
+            a.write_bytes(ejemplo(b"1",1))
+            b.write_bytes(ejemplo(b"1",2))
+            self.assertIn("compresión",comparar(a,b))
+            b.write_bytes(ejemplo(b"2",2))
+            self.assertEqual(comparar(a,b),"diferente")
+            b.write_bytes(b"x"+a.read_bytes())
+            self.assertEqual(comparar(a,b),"diferente")

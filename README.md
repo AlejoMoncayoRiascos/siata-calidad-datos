@@ -47,4 +47,12 @@ python reproducir.py
 
 El comando ejecuta las pruebas, calcula las tablas de los cuatro CSV, prepara la carpeta local `PowerBI/` y actualiza el HTML. La [auditoría externa 1.9](parte1/05_auditoria.md) se reproduce aparte con `python -m src.portal` y acceso al portal. Las capturas documentan la vista de entrega. Para ejecutar solo pruebas usa `python -m unittest`. El [modelo de consumo opcional](docs/consumo_power_bi.md) usa agregados. Los CSV originales, el listado de contraste particular y las conexiones empresariales quedan fuera del repositorio.
 
+### Comprobar sin sobrescribir
+
+Con las dependencias instaladas, ejecutar `python reproducir.py --verificar`. También se puede indicar otra carpeta con los cuatro originales, por ejemplo `python reproducir.py --verificar "C:\SIATA\datos"`.
+
+La verificación comprueba las cuatro huellas completas, ejecuta las pruebas en una carpeta temporal con las salidas vacías y compara **24 archivos** con la copia local del repositorio. Son 22 tablas o resúmenes en `resultados/`, el informe de la 803 y el HTML. Distingue igualdad byte a byte, cambios de fin de línea o compresión y diferencias de contenido. Un dato distinto, un archivo faltante o una prueba fallida interrumpen la verificación con código de error.
+
+Para incluir el archivo 25, `portal.csv`, añadir `--portal data/portal` con las 20 descargas públicas nombradas según el [inventario](docs/cortes_portal.csv). Las capturas, los textos escritos a mano y la carpeta local de Power BI quedan fuera de este cotejo. Para identificar la versión comprobada, consultar `git rev-parse HEAD` y `git status --short` en una copia limpia.
+
 **Alcance.** Es un prototipo retrospectivo con reglas provisionales. La causa física de cada señal requiere corroboración. La clasificación es orientativa. Power BI Desktop, la nube y la operación en vivo quedan fuera de la ejecución probada.
