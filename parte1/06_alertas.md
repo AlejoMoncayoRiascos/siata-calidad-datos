@@ -1,0 +1,50 @@
+# 1.10 · Alertas tempranas para todos
+
+La [iniciativa de Naciones Unidas y la OMM](https://wmo.int/es/site/frontline-of-climate-action/priorities/early-warnings-all) busca que todas las personas del planeta estén protegidas por sistemas de alerta temprana a finales de 2027. Así aplicaría sus [cuatro pilares](https://wmo.int/all-activities/build-resilience/early-warnings-all) al nivel de una quebrada.
+
+| Pilar | Efecto de la calidad del dato |
+| --- | --- |
+| Conocimiento del riesgo | Los vacíos históricos durante crecientes pueden subestimar la exposición y sesgar los umbrales. |
+| Detección, observación, vigilancia, análisis y pronóstico | La incidencia es directa. Revisar referencia, continuidad, cambio de nivel y tiempo de recepción antes de valorar el riesgo. |
+| Difusión y comunicación | También es directa. El aviso debe indicar lugar, vigencia, evidencia y limitaciones para que un dato viejo no se lea como actual. |
+| Preparación y respuesta | El tiempo útil de reacción depende de toda la cadena. Los simulacros permiten contrastar si el aviso se entendió y llegó a tiempo. |
+
+**Ejemplo hipotético, estación 803.** Una lectura artificialmente alta podría disparar una falsa alarma. Si se elimina una subida real por parecer un salto instrumental, puede omitirse la alerta. Si la confirmación llega después del pico, la población pierde tiempo de respuesta. La repetición de cualquiera de estos fallos erosiona la confianza. Conservaría el extremo y solicitaría corroboración en paralelo con el protocolo operativo.
+
+**Dos indicadores de alerta, distintos de la calidad de una fila.** Para cada zona y tipo de amenaza acordaría de antemano ventana de asociación, plazo útil y catálogo independiente de eventos. Uniría avisos repetidos del mismo episodio.
+
+- **Confiabilidad de los avisos.** Avisos confirmados por un evento asociado divididos por avisos adjudicados. Publicar también los casos sin resolver. Una caída obliga a revisar falsas alarmas y reglas con operación.
+- **Oportunidad de la protección.** Eventos confirmados con aviso recibido antes del plazo útil divididos por todos los eventos confirmados que requerían aviso. Incluir omisiones en el denominador. Exigir constancia de recepción y distinguir ausencia de registro de un retraso comprobado. Investigar el tramo de mayor demora.
+
+Sin denominador, reportar «sin base». Los CSV no incluyen bitácoras de avisos, recepción ni verificación independiente. No permiten calcular estos dos indicadores.
+
+**Ejemplo de comunicación para el operador.** «Quebrada La Aguadita. Se observa un ascenso rápido pendiente de corroboración. La última lectura disponible corresponde a [hora y zona]. Verifique la fuente alterna y aplique el protocolo vigente. Próxima actualización a [hora]». Para la comunidad, la autoridad debe añadir la zona expuesta y la acción concreta autorizada.
+
+# 1.11 · Qué adoptar de otras redes
+
+Comparo el acceso y los límites de los productos públicos. El alcance de cada referencia se limita al recurso enlazado.
+
+| Criterio | Colombia · IDEAM | Estados Unidos · USGS |
+| --- | --- | --- |
+| Publicación y acceso | [DHIME](https://www.ideam.gov.co/dhime) para consultar y descargar series. También hay conjuntos abiertos como [precipitación](https://www.datos.gov.co/Ambiente-y-Desarrollo-Sostenible/Precipitaci-n/s54a-sgyg). | [API de datos de agua](https://api.waterdata.usgs.gov/) y [descargas](https://api.waterdata.usgs.gov/download/). |
+| Documentación y banderas | El [manual de control](https://www.ideam.gov.co/sites/default/files/mapa-de-procesos/gdi-m005_manual_control_de_calidad_verificacion_v2.pdf) describe etapas de verificación. La ficha abierta de lluvia advierte sobre datos crudos. No atribuyo un código de aprobación individual que esa ficha no documente. | La [consulta de observaciones](https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/queryables?f=html) distingue estado de aprobación y calificador. |
+| Metadatos | El [catálogo nacional](https://datos.gov.co/es/Ambiente-y-Desarrollo-Sostenible/Cat-logo-Nacional-de-Estaciones-del-IDEAM/hp9r-jxuu) identifica código, tipo, categoría y localización. | Identificadores de punto y serie, unidad e intervalo de hueco en la consulta anterior. |
+| Incertidumbre | La advertencia de dato crudo orienta el uso provisional. No cuantifica incertidumbre instrumental por observación. | La [advertencia de provisionalidad](https://waterdata.usgs.gov/provisional-data-statement/) explica que una lectura puede revisarse. Es distinta de un intervalo de error. |
+| Gobernanza y licencia | IDEAM gestiona la consulta y remite a su [política de datos abiertos](https://www.ideam.gov.co/transparencia/datos-abiertos/seccion-de-datos-abiertos). Revisaría licencia, atribución y participación de terceros por conjunto. | La [política de licencias](https://www.usgs.gov/data-management/data-licensing) distingue las obras federales de dominio público en EE. UU. Verificar derechos de terceros antes de reutilizar. |
+
+| Práctica propuesta | Beneficio | Esfuerzo | Riesgo y control |
+| --- | --- | --- | --- |
+| Vincular cada descarga con una versión del catálogo de estación | Permite interpretar cambios de ubicación o instrumento | Medio | Una ficha desactualizada induce error. Guardar vigencias. |
+| Separar aprobación, oportunidad y motivo de duda en la API | Evita confundir tardanza con error físico | Medio | Los clientes antiguos podrían fallar. Conservar el código heredado. |
+| Advertencia visible de provisionalidad con enlace a revisiones y licencia | Reduce el uso de un corte obsoleto | Bajo | Un aviso genérico se ignora. Mostrar el campo concreto que cambió. |
+
+# 1.12 · Cuatro riesgos adicionales
+
+| Prioridad propuesta | Vacío que merece una prueba propia | Acción y evidencia |
+| --- | --- | --- |
+| 1 | Dos canales de comunicación supuestamente independientes comparten la misma alimentación o antena. | Operación debe mapear dependencias comunes y ensayar una falla simultánea. Registrar qué barrios quedan sin aviso. |
+| 2 | El mensaje llega al dispositivo, pero personas con barreras de lenguaje, audición o conectividad no pueden actuar. | Validar comprensión con comunidades y formatos alternativos. Comprobar en simulacro quién identifica la acción y la zona. |
+| 3 | Una corrección del histórico no alcanza a quienes ya descargaron el corte previo. | Ofrecer suscripciones a rectificaciones con identificadores de versión e intervalos afectados. Probar la propagación hasta un consumidor externo. |
+| 4 | Los incidentes sin reclamación ciudadana quedan invisibles y sesgan el aprendizaje hacia sectores con mayor participación. | Contrastar reportes con muestreos independientes por territorio. Auditar la representación de zonas sin reportes. |
+
+La prioridad considera daño potencial inmediato y capacidad de detección. Son riesgos propuestos para investigar. No se atribuyen fallas a SIATA sin evidencia.

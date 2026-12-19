@@ -51,5 +51,16 @@ def ejecutar():
     print(destino)
 
 
+def exportar():
+    """Prepara tablas de distinto grano y evita que BI duplique el total."""
+    origen = Path("resultados")
+    destino = Path("PowerBI")
+    destino.mkdir(exist_ok=True)
+    mensual, _ = conciliar(pd.read_csv(origen / "indicadores.csv", dtype={k: str for k in CLAVE}))
+    mensual[CLAVE + ["periodo"] + CONTEOS].to_csv(destino / "CalidadMes.csv", index=False)
+    for fuente, nombre in [("series", "SerieHora"), ("modelos", "Pronosticos"), ("rezagos", "Rezagos")]:
+        (destino / (nombre+".csv")).write_bytes((origen / (fuente+".csv")).read_bytes())
+
+
 if __name__ == "__main__":
     ejecutar()

@@ -2,7 +2,7 @@
 import unittest
 import pandas as pd
 import numpy as np
-from negativos_803 import bandas, rachas, ventana, rho
+from src.negativos_803 import bandas, rachas, ventana, rho
 
 
 def serie(xs):

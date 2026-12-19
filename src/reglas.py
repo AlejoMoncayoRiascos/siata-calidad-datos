@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import numpy as np
 import pandas as pd
-from piloto_i1 import INDICE, REDES
+from src.piloto_i1 import INDICE, REDES
 
 VERSION = "0.1"
 SALTO_CM = 20

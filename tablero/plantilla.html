@@ -1,43 +1,128 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIATA · Salud de la red</title>
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SIATA · Explorador de estaciones</title>
 <style>
-*{box-sizing:border-box}body{background:#f3f6f6;color:#122f3e;margin:0;font:16px/1.45 system-ui,sans-serif}header{background:#113343;color:white}main,.wrap{max-width:1130px;margin:auto;padding:26px}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px}h2{font-size:18px}header small{color:#98e2d6;font-weight:700;letter-spacing:2px}.filters,.grid,.two,.line{display:grid;gap:16px}.filters{grid-template-columns:1fr 1fr;max-width:700px}select{padding:9px;width:100%;border-radius:6px;font:inherit;color:#102e40;border:1px solid #849ba0}label{font-size:14px}select{margin-top:4px}.grid{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1fr;margin:16px 0}article,details{background:white;border:1px solid #d9e3e5;border-radius:11px;padding:20px;min-width:0}article b{font-size:32px;display:block;margin:7px 0}small,.sub,details{font-size:14px;color:#425e69}summary{cursor:pointer;font-weight:bold;color:#183847}.badge{padding:4px 9px;background:#eef1f6;display:inline-block;border-radius:5px;font-weight:650;font-size:14px}.aceptable{color:#00574d;background:#d8f3ed}.alerta{color:#804300;background:#ffedcb}.crítico{color:#942530;background:#ffe3e0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 5px;text-align:right;border-bottom:1px solid #dce3e8}th:first-child{text-align:left}td{font-variant-numeric:tabular-nums;font-size:18px;font-weight:650}th{font-weight:500}.focus{background:#e1f4f1}.line{grid-template-columns:72px 1fr 78px;align-items:center;margin:14px 0;font-size:14px}.track{height:15px;background:#edf2f3}.bar{background:#127575;height:100%}.line span{white-space:nowrap}.line strong{text-align:right}article p{margin-top:10px}details p{margin-top:12px}.sub{margin-bottom:16px}footer{font-size:13px;margin:16px 0;color:#47606a}
-@media(max-width:750px){main,.wrap{padding:16px}.filters,.two,.grid{grid-template-columns:1fr;gap:10px}article{padding:15px}td{font-size:16px}.line{gap:8px}}
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#17354a;font:15px/1.45 system-ui,sans-serif}main,header div{max-width:1160px;margin:auto;padding:16px 24px}header{background:#0c3046;color:white;border-top:5px solid #24c7ad}header small{color:#99e6d8;letter-spacing:1.7px}h1,h2,p{margin:0 0 8px}h1{font-size:clamp(23px,3vw,31px);letter-spacing:-1px}h2{font-size:18px}button,select,input{font:inherit;color:inherit;padding:8px 11px;border-radius:8px;border:1px solid #bbccd3;background:white;max-width:100%;cursor:pointer}button:hover{background:#e2f6f2}button[aria-pressed=true]{background:#0a625e;color:white;border-color:#0a625e}#stations button{text-align:left;padding:12px 16px}small,label,summary{font-size:13px}label{display:grid;gap:3px}small{display:block}b{font-weight:650}strong{font-size:24px;letter-spacing:-.6px}.cards,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.row{justify-content:space-between}.panel,article,details{padding:16px 19px;border-radius:12px;background:white;border:1px solid #d7e2e7}article{padding:12px 16px;height:100%}.panel,details,.cards{margin-bottom:12px}summary{cursor:pointer;font-weight:700}.pill{font-size:12px;padding:3px 8px;border-radius:6px;font-weight:600;color:#075b50;background:#d7f4eb}.warn{color:#874317;background:#fff0ca}.bad{color:#982b3e;background:#fbe3e9}canvas{width:100%;height:240px;display:block;touch-action:pan-y}#cursor{min-height:24px;background:#f1f6fa;padding:7px;font-size:13px;font-variant-numeric:tabular-nums}.legend{font-size:13px;margin:5px 0}.muted{color:#526978;font-size:13px}.scroll{overflow:auto}table{width:100%;font-size:13px;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #d8e3e8}th{background:#f3f7f8}a{color:#11645f}#dates{align-items:end}details p{margin-top:8px}#markers{margin-top:5px}.metrics .row{gap:4px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #eeac42}
+@media(max-width:700px){main,header div{padding:10px}.cards{grid-template-columns:1fr 1fr;gap:6px}.metrics{grid-template-columns:1fr}.panel,article,#stations button{padding:10px}strong{font-size:21px}canvas{height:205px}label{flex-grow:1}input{min-width:0;width:100%}td,th{padding:5px}h2{font-size:16px}}
 </style>
-<header><div class="wrap"><small>SIATA &nbsp; / &nbsp; CONTROL DE DATOS</small><h1>Salud de la red</h1>
-<div class="filters"><label>Estación y variable<select id="serie"></select></label><label>Ventana de análisis<select id="mes"></select></label></div></div></header>
-<main><div id="panel" aria-live="polite"></div>
-<details open><summary>Cómo se decide el estado</summary>
-<p><strong>I1 · Completitud.</strong> El porcentaje es el total de minutos observados sobre los esperados. El estado resume la peor hora. Aceptable con 60/60, alerta con 57–59, crítico con menos de 57 o una racha de al menos tres minutos. En nivel también escala a crítico perder un minuto con lluvia en las tres horas previas. Sin evidencia de contexto se muestra «por verificar» si no hay un estado más grave.</p>
-<p><strong>I2 · Validez concordante.</strong> Sin objeción conjunta entre pares evaluables. Aceptable desde 98 %, alerta desde 90 % y crítico por debajo. Para el nivel 803 se usan rango, negativo bajo −2 cm y escalón en seco. Si falta lluvia de apoyo el escalón queda sin evaluar. Las reglas pueden omitir eventos y el acuerdo no certifica exactitud.</p>
-<p><strong>I3 · Oportunidad declarada.</strong> Aceptable desde 99 %, alerta desde 95 % y crítico por debajo. Los códigos indican procedencia temporal. Sin hora de recepción no se puede medir la latencia.</p>
-<p>Umbrales de gestión provisionales. «Crítico» solicita revisión de datos, sin indicar peligro hidrológico. Cada mes sigue el reloj de su CSV. La 6004 está en UTC. Para las demás se supone hora local. Las colisiones cuentan una vez para I1 y se excluyen de I2 e I3.</p></details>
-<footer>Cuatro archivos de la prueba SIATA · Diciembre de 2025 a abril de 2026 · Reglas v0.3 · Solo agregados</footer></main>
+<header><div><small>SIATA &nbsp; / &nbsp; CALIDAD DE DATOS &nbsp; · &nbsp; PROTOTIPO</small><h1>Cuatro estaciones, cinco meses</h1>1 dic 2025 – 30 abr 2026 &nbsp; · &nbsp; Análisis retrospectivo</div></header>
+<main><p id="loading">Cargando datos locales… Si esta vista no permite ejecutar scripts, descarga el HTML y ábrelo con Chrome o Edge.</p>
+<div id="stations" class="cards"></div>
+<div class="panel row"><label>Variable<select id="variable"></select></label><label>Periodo de los indicadores<select id="period"><option value="Periodo">Cinco meses</option><option value="2025-12">Diciembre</option><option value="2026-01">Enero</option><option value="2026-02">Febrero</option><option value="2026-03">Marzo</option><option value="2026-04">Abril</option></select></label><button id="save">Descargar serie CSV ↓</button></div>
+<div id="metrics" class="cards metrics"></div>
+<div class="panel">
+<div class="row" id="dates"><h2 id="title">Serie por hora</h2><label>Desde<input id="start" type="date" min="2025-12-01" max="2026-04-30" value="2026-04-01"></label><label>Hasta<input id="end" type="date" min="2025-12-01" max="2026-04-30" value="2026-04-30"></label><button id="all">Todo</button></div>
+<div class="legend"><b style="color:#006962">━ Observado</b>　<span style="color:#5140a6" id="future">┄ Pronóstico a 1 h · banda del 90 %</span>　▧ Sin agregado　<span style="color:#a92b50">▲ Regla local</span>　<span style="color:#91530b">● SIATA</span></div>
+<canvas id="serie" role="img" aria-label="Serie horaria seleccionada con marcas de revisión"></canvas><div id="cursor" aria-live="polite"></div>
+<p id="note" class="muted"></p></div>
+<div class="panel"><div class="row"><h2>Horas para revisar</h2><select id="filter" aria-label="Tipo de señal"><option value="todas">Todas las señales</option><option value="hueco">Sin agregado</option><option value="local">Regla local</option><option value="siata">Bandera de SIATA</option></select><select id="severity" aria-label="Prioridad"><option>Toda prioridad</option><option>Alta</option><option>Media</option></select></div><div class="scroll"><table><thead><tr><th>Hora</th><th>Hipótesis por verificar</th><th>Detección</th><th>Prioridad</th></tr></thead><tbody id="events"></tbody></table></div><div class="row" id="markers"><small id="count"></small><button id="more">Mostrar más</button></div></div>
+<div class="panel"><div class="row"><h2>Lluvia 35 y nivel 803 · cinco meses</h2><select id="lag" aria-label="Transformación de series"><option value="nivel">Series originales</option><option value="sin_ciclo">Sin media por hora del día</option><option value="cambio">Cambio de nivel</option></select></div><p class="muted">Correlación de Spearman por rezago en minutos. Cada punto compara lluvia con el nivel posterior. Esta vista es independiente de la estación seleccionada.</p><canvas id="corr" style="height:160px" aria-label="Correlación de Spearman por rezago"></canvas><p id="desc"></p></div>
+<details><summary>Cómo leer los indicadores, banderas y horarios</summary>
+<p>I1 muestra el porcentaje de minutos disponibles y el peor estado horario. Se aceptan 60 de 60 minutos. Hay alerta con 57 a 59 y estado crítico por debajo de 57, con racha de al menos 3 minutos o si falta nivel durante la ventana de lluvia previa. Una racha menor también puede generar alerta. La ventana de lluvia aplica solo a la 803. Por verificar indica contexto incompleto.</p>
+<p id="limits"></p><p>I2 compara minutos con dos dictámenes. I3 usa códigos de tiempo real del proveedor. La falta de objeciones no certifica la medición. Las alertas aquí son de calidad, sin uso como advertencia de riesgo.</p>
+<p>Se exige una hora completa para agregar. Los centinelas y minutos con varias lecturas no se promedian. Una colisión puede contar como presencia para I1. La prioridad alta se asigna a horas sin agregado o con nivel fuera de rango. Las demás señales son de revisión media. El tipo es una hipótesis, pendiente de evidencia de campo.</p>
+<div id="dictionary" class="scroll"></div><p>Fuente · cuatro CSV suministrados para la prueba. Corte 30 de abril de 2026. Actualización del prototipo 18 de diciembre de 2026. Reloj de la 6004 en UTC. Las demás fechas siguen la marca original, sin conversión implícita. Perfil de reglas 0.3.</p></details>
+</main>
 <script>
-const rows=__ROWS__, by=id=>document.getElementById(id),series=by('serie'),month=by('mes');
-const names={nivel:'Nivel (cm)',h:'Humedad (%)',t:'Temperatura (°C)',pr:'Presión (hPa)',vv:'Viento medio (m/s)',vv_max:'Viento máximo (m/s)',dv:'Dirección media (°)',dv_max:'Dirección máxima (°)',p1:'Lluvia p1 (mm)',p2:'Lluvia p2 (mm)',p:'Lluvia (mm)',radiacion:'Radiación (W/m²)'};
-const periods={'Periodo':'Periodo completo','2025-12':'Dic 2025','2026-01':'Ene 2026','2026-02':'Feb 2026','2026-03':'Mar 2026','2026-04':'Abr 2026'};
-let key=r=>r.estacion+'-'+r.variable;
-rows.filter(r=>r.periodo=='Periodo').forEach(r=>series.add(new Option(r.estacion+' · '+names[r.variable],key(r))));
-for(let k in periods)month.add(new Option(periods[k],k));
-series.value='803-nivel';
-const num=(x,k=0)=>x==null?'Sin base':x.toLocaleString('es-CO',{minimumFractionDigits:k,maximumFractionDigits:k});
-const pct=x=>x==null?'Sin base':num(x,x<100&&x>99.99?4:2)+' %';
-function card(name,x,status,note){return '<article><h2>'+name+'</h2><b>'+pct(x)+'</b><span class="badge '+status+'">'+status+'</span><p class="sub">'+note+'</p></article>'}
-function render(){
- const a=rows.filter(r=>key(r)==series.value),r=a.find(r=>r.periodo==month.value);
- const bars=a.slice(1).map(z=>'<div class="line"><span>'+periods[z.periodo]+'</span><div class="track"><div class="bar" style="width:'+z.i2+'%"></div></div><strong>'+pct(z.i2)+'</strong></div>').join('');
- by('panel').innerHTML=`
- <div class="sub">${num(r.presentes)} minutos observados · ${num(r.esperados-r.presentes)} sin medición · ${num(r.sin_par)} presentes sin par evaluable</div>
- <section class="grid">
- ${card('I1 · Completitud',r.i1a,r.e1,num(r.criticas)+' horas críticas de '+num(r.horas)+' · Peor hora')}
- ${card('I2 · Validez concordante',r.i2,r.estado_i2,num(r.ambos_sin)+' sin objeción de '+num(r.n)+' pares')}
- ${card('I3 · Oportunidad',r.i3,r.estado_i3,num(r.tiempo_real)+' en tiempo real de '+num(r.base_i3))}
- </section><section class="two"><article><h2>¿Quién objeta la medición?</h2><small>Minutos por decisión · ${periods[r.periodo]}</small>
- <table><thead><tr><th>SIATA</th><th>Regla sin objeción</th><th>Regla objeta</th></tr></thead><tbody>
- <tr><th>Sin objeción</th><td class="focus">${num(r.ambos_sin)}</td><td>${num(r.d_proveedor)}</td></tr>
- <tr><th>Objeta</th><td>${num(r.d_propia)}</td><td>${num(r.ambos_dudan)}</td></tr></tbody></table>
- <p>Acuerdo total ${pct(r.acuerdo)} · κ ${num(r.kappa,4)}</p><small>Revisar ${num(r.d_proveedor)} objeciones solo locales y ${num(r.d_propia)} solo de SIATA. Una discrepancia no asigna culpa.</small></article>
- <article><h2>I2 por mes</h2><small>Sin objeciones · Escala de 0 a 100 %</small>${bars}</article></section>`;
+const $=id=>document.getElementById(id), fmt=(v,k=2)=>v==null?'Sin dato':v.toLocaleString('es-CO',{maximumFractionDigits:k,minimumFractionDigits:k}), dia=86400000, origen=Date.parse('2025-12-01'), fecha=i=>new Date(origen+i*3600000).toISOString().slice(0,16).replace('T',' ')
+const red={803:['Nivel',['nivel']],35:['Lluvia',['p1','p2']],367:['Meteorología',['t','h','pr','vv','vv_max','dv','dv_max','p']],6004:['Radiación',['radiacion']]}
+const etiquetas={nivel:['Nivel','cm','Mediana'],p1:['Pluviómetro 1','mm','Suma'],p2:['Pluviómetro 2','mm','Suma'],t:['Temperatura','°C','Media'],h:['Humedad','%','Media'],pr:['Presión','hPa','Media'],vv:['Velocidad del viento','m/s','Media'],vv_max:['Velocidad máxima','m/s','Máximo'],dv:['Dirección del viento','°','Media circular'],dv_max:['Dirección de ráfagas','°','Media circular'],p:['Precipitación','mm','Suma'],radiacion:['Radiación','W/m²','Media']}
+let D,c=803,v='nivel',inicio=0,fin=0,serie=[],limite=6
+function elegir(id){
+ c=id
+ $('stations').innerHTML=[803,35,367,6004].map(k=>'<button aria-pressed="'+(k===c)+'" onclick="elegir('+k+')"><small>ESTACIÓN '+k+'</small><b>'+red[k][0]+'</b></button>').join('')
+ $('variable').innerHTML=red[c][1].map(k=>'<option value="'+k+'">'+etiquetas[k][0]+' · '+k+'</option>').join('')
+ $('dictionary').innerHTML='<h3>Estación '+c+'</h3><table><tr><th>Código</th><th>Interpretación</th><th>Alcance</th></tr>'+D.codigos.filter(x=>+x.estacion===c).map(x=>'<tr><td>'+x.codigo+'</td><td>'+x.interpretacion+'</td><td>'+x.alcance+'</td></tr>').join('')+'</table>'
+ actualizar()
 }
-series.onchange=month.onchange=render;render();
+function tarjeta(t,q,e,p){
+ let color=e==='crítico'?'bad':e==='aceptable'?'':'warn'
+ return '<article><small>'+t+'</small><div class="row"><strong>'+fmt(q,3)+' %</strong><b class="pill '+color+'">'+e+'</b></div><small>'+p+'</small></article>'
+}
+function actualizar(){
+ v=$('variable').value
+ const r=D.indicadores.find(x=>x.variable===v&&x.periodo===$('period').value)
+ $('metrics').innerHTML=tarjeta('I1 · Cobertura',r.i1a,r.e1,r.criticas+' h críticas de '+r.horas+' · peor hora')+tarjeta('I2 · Sin objeciones',r.i2,r.estado_i2,fmt(r.ambos_sin,0)+' de '+fmt(r.n,0)+' minutos comparables')+tarjeta('I3 · Oportunidad declarada',r.i3,r.estado_i3,fmt(r.tiempo_real,0)+' de '+fmt(r.base_i3,0)+' minutos')
+ $('title').innerText=etiquetas[v][0]+' · '+etiquetas[v][1]
+ inicio=(Date.parse($('start').value)-origen)/3600000
+ fin=(Date.parse($('end').value)-origen+dia)/3600000
+ if(!(inicio>=0&&fin<=3624&&inicio<fin)){serie=[];$('cursor').innerText='Elige un rango válido dentro de los cinco meses.'}
+ else serie=D.series[v].slice(inicio,fin)
+ let modelo=D.modelos.find(m=>m.variable===v&&m.elegido)
+ $('future').hidden=!modelo||fin<=2904
+ $('note').innerText=etiquetas[v][2]+' horaria · '+(c===6004?'UTC':'reloj del archivo')+'. '+(modelo?'Pronóstico retrospectivo en abril · '+modelo.modelo.replaceAll('_',' ')+'. Cobertura observada '+fmt(modelo.cobertura90*100,1)+' % en '+modelo.horas_abril+' horas comparables.':'Variable sin pronóstico.')+(v==='p1'?' La referencia de 0 mm omite las 64 horas con lluvia. No usar para alertas.':'')
+ limite=6;grafica();eventos()
+}
+function base(id,min,max,labels){
+ const cv=$(id),g=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,ratio=window.devicePixelRatio||1
+ cv.width=w*ratio;cv.height=h*ratio;g.scale(ratio,ratio)
+ const x=f=>50+f*(w-65),y=n=>h-29-(n-min)/(max-min)*(h-56)
+ g.font='11px system-ui';g.textAlign='right'
+ for(let k=0;k<=4;k++){let n=min+(max-min)*k/4;g.fillStyle='#536776';g.fillText(fmt(n,max-min<2?2:1),44,y(n)+4);g.strokeStyle='#dce6ea';g.beginPath();g.moveTo(50,y(n));g.lineTo(w-15,y(n));g.stroke()}
+ labels.forEach((label,i)=>{g.textAlign=i===0?'left':i===labels.length-1?'right':'center';g.fillText(label,x(i/(labels.length-1)),h-7)})
+ return {g,w,h,x,y}
+}
+function grafica(){
+ const n=serie.length
+ if(!n){$('serie').width=1;return}
+ const nums=serie.flatMap(a=>[a[0],a[6],a[7]]).filter(a=>a!=null)
+ const min=Math.min(0,...nums),max=Math.max(1,...nums)*1.04
+ const ticks=$('serie').clientWidth<520?3:6
+ const {g,x,y,w,h}=base('serie',min,max,Array.from({length:ticks},(_,i)=>fecha(inicio+Math.floor((n-1)*i/(ticks-1))).slice(5,n<=48?13:10)))
+ const paso=(w-65)/n, X=i=>x((i+.5)/n),lluvia=['p1','p2','p'].includes(v)
+ serie.forEach(([a,b,s,p,r,f,l,u],i)=>{
+  if(a==null){g.fillStyle='#d6dee6';g.fillRect(x(i/n),25,Math.max(1,paso),h-52)}
+  if(l!=null){g.fillStyle='#c0b9ed99';g.fillRect(x(i/n),y(u),Math.max(1,paso),y(l)-y(u))}
+  if(p){g.fillStyle='#a92b50';g.beginPath();g.moveTo(X(i),2);g.lineTo(X(i)-4,10);g.lineTo(X(i)+4,10);g.fill()}
+  if(s){g.fillStyle='#aa6502';g.beginPath();g.arc(X(i),18,3,0,7);g.fill()}
+ })
+ function linea(j,color){
+  g.strokeStyle=g.fillStyle=color;g.lineWidth=1.65;g.setLineDash(j?[5,4]:[]);g.beginPath();let last=null
+  serie.forEach((a,i)=>{let z=a[j]
+   if(z!=null){
+    if(!j&&lluvia)g.fillRect(X(i)-paso*.4,y(z),Math.max(1,paso*.8),Math.max(1,y(0)-y(z)))
+    else if(!j&&v.startsWith('dv'))g.fillRect(X(i)-1,y(z)-1,2.5,2.5)
+    else if(last==null){g.moveTo(X(i),y(z));g.fillRect(X(i)-1,y(z)-1,2,2)}
+    else g.lineTo(X(i),y(z))
+   } last=z
+  });g.stroke()
+ }
+ linea(0,'#006962');linea(5,'#5442af')
+ function mostrar(i){let [a,b,s,p,r,f,l,u]=serie[i];$('cursor').textContent=fecha(inicio+i)+' · '+fmt(a)+' '+etiquetas[v][1]+' · '+b+'/60 min · SIATA '+s+' · Local '+p+(f==null?'':' · Pronóstico '+fmt(f)+' ['+fmt(l)+', '+fmt(u)+']')}
+ mostrar(n-1)
+ $('serie').onpointermove=e=>mostrar(Math.max(0,Math.min(n-1,Math.floor((e.offsetX-50)/paso))))
+}
+function eventos(){
+ const tipo=$('filter').value,prior=$('severity').value,filas=[]
+ serie.forEach(([z,b,s,p,r],i)=>{
+  if(!(z==null||p||s)||tipo==='hueco'&&z!=null||tipo==='local'&&!p||tipo==='siata'&&!s)return
+  const alta=z==null||r?.includes('RANGO'),nivel=alta?'Alta':'Media'
+  if(prior!=='Toda prioridad'&&prior!==nivel)return
+  let hip=z==null?'Comunicación o lectura incompleta':r?.includes('RANGO')?'Escala o evento extremo':r?.includes('NEGATIVO')?'Referencia o nivel bajo':r?.includes('ESCALON')?'Sensor o cambio físico':'Sensor o evento físico'
+  const motivo=[z==null?b+'/60 min':null,r,s?'SIATA · '+s+' min':null].filter(Boolean).join(' · ')
+  filas.push('<tr><td>'+fecha(inicio+i)+'</td><td>'+hip+'</td><td>'+motivo+'</td><td><b class="pill '+(alta?'bad':'warn')+'">'+nivel+'</b></td></tr>')
+ })
+ $('events').innerHTML=filas.slice(0,limite).join('');$('count').innerText=filas.length+' horas en el rango · '+Math.min(limite,filas.length)+' visibles';$('more').hidden=filas.length<=limite
+}
+function relacion(){
+ const a=D.rezagos.filter(x=>x.serie===$('lag').value&&x.mes===0)
+ const {g,x,y}=base('corr',-.25,.25,['0','30','60','90','120','150','180 min'])
+ g.strokeStyle='#006962';g.lineWidth=2;g.beginPath();a.forEach((r,i)=>g.lineTo(x(i/36),y(r.rho)));g.stroke()
+ let top=a.reduce((b,r)=>r.rho>b.rho?r:b)
+ $('desc').innerText='Máximo ρ = '+fmt(top.rho,3)+' a '+top.rezago_min+' min · '+top.pares+' pares. Asociación exploratoria, sin inferir causalidad.'
+}
+async function iniciar(){
+ const bytes=Uint8Array.from(atob('__DATOS__'),x=>x.charCodeAt(0))
+ D=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ $('loading').hidden=true
+ $('limits').textContent=Object.entries(D.limites).map(([k,[a,b]])=>k+' aceptable desde '+a+' %, alerta desde '+b+' % y crítico por debajo.').join(' ')
+ $('period').onchange=()=>{let m=$('period').value;if(m==='Periodo')return $('all').click()
+ $('start').value=m+'-01';let t=new Date(m+'-01');t.setUTCMonth(t.getUTCMonth()+1,0);$('end').value=t.toISOString().slice(0,10);actualizar()}
+ $('all').onclick=()=>{$('start').value='2025-12-01';$('end').value='2026-04-30';$('period').value='Periodo';actualizar()}
+ for(let id of ['variable','start','end'])$(id).onchange=actualizar
+ $('filter').onchange=$('severity').onchange=()=>{limite=6;eventos()}
+ $('more').onclick=()=>{limite+=30;eventos()};$('lag').onchange=relacion
+ $('save').onclick=()=>{let texto=['hora,estacion,variable,valor,minutos,siata,propia,regla,pronostico,inferior,superior,pares',...serie.map((a,i)=>[fecha(inicio+i),c,v,...a].join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/csv'}));a.download='serie_'+c+'_'+v+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ elegir(803);relacion();window.onresize=()=>{grafica();relacion()}
+}
+iniciar()
 </script></html>

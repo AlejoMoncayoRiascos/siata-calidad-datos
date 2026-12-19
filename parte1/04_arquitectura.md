@@ -127,3 +127,15 @@ Presupuestaría un costo fijo de operación local y redundancia, almacenamiento 
 Versionaría red, almacenamiento, permisos, trabajos y alarmas en [Bicep](https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/overview). Cada cambio ejecutaría pruebas de esquema, reglas, bordes temporales e idempotencia y mostraría el plan de infraestructura. Construiría una imagen identificada por su huella y desplegaría la misma en pruebas y luego en paralelo con la vigente. Compararía motivos por minuto, latencia y uso de recursos.
 
 Automatizaría el despliegue de cambios aprobados. Para alertas críticas exigiría aceptación de operación antes de activar la versión local. Si falla un control, mantendría la versión vigente o restablecería imagen, reglas y puntero de datos compatibles. Registraría quién autorizó el cambio y qué periodos se recalcularon. La [propuesta E4](../docs/produccion.md) delimita qué se pudo probar localmente.
+
+# 1.8 · Cómo trabajaría un equipo de cinco personas
+
+En cada cambio rotaría cinco funciones. Una persona implementa, otra revisa el código, una tercera valida el criterio hidrometeorológico, otra mantiene las pruebas y la quinta coordina la puesta en operación. Las correcciones de texto necesitan solo revisión por un par. Una regla que pueda ocultar una creciente requiere además validación del especialista.
+
+1. Abrir una incidencia con el dato afectado, el supuesto, el criterio de aceptación y una prueba mínima. Crear desde `main` una rama corta como `fix/contexto-803`. Usar mensajes como `fix(nivel): conserva lluvia previa al cambiar de día`. Reservar `feat`, `test` y `docs` para funcionalidad, pruebas y documentación.
+2. En la solicitud de cambio mostrar diferencias por minuto y efectos en indicadores. Proteger `main` y exigir revisión independiente e integración continua. Ejecutar `python -m unittest` sin datos restringidos. En un entorno autorizado ejecutar además `python reproducir.py` y comparar huellas, contratos y salidas con la referencia. Bloquear la integración ante fallos.
+3. Etiquetar cada entrega y registrar por separado la versión de reglas, el commit y los parámetros. Cambiar la versión mayor si se modifica el significado de una bandera, la menor al añadir controles compatibles y el parche al corregir la implementación. Guardar ejemplos y motivos en el historial. Si hay regresión, restaurar el paquete anterior y recalcular los cortes afectados sin borrar el original.
+4. Guardar originales y archivos pesados en almacenamiento controlado, con un manifiesto de ubicación, versión y huella. Mantener en Git código, casos pequeños y agregados permitidos. Usar identidades de servicio y secretos externos, comprobar filtraciones antes de integrar y revocar cualquier credencial expuesta.
+5. El README debe indicar objetivo, responsable, alcance, entorno, rutas, comandos de prueba y ejecución, salidas, licencias, límites y versión de las reglas.
+
+Es una propuesta de equipo. En esta prueba individual el historial refleja asistencia de IA y pruebas locales. No se atribuyen al repositorio aprobaciones de terceros ni automatización remota.

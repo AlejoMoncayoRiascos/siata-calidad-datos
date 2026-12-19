@@ -59,7 +59,7 @@ El 8 de enero de 2026, entre las 11:00 y las 11:59 según el reloj de la estaci�
 - AMVA–SIATA, [guía 107, pp. 3–6](https://datos.siata.gov.co/api/access/datafile/78214#page=3). La red pluviométrica mide en milímetros. La tabla 3 distingue p1 y p2. La p. 5 documenta −999 como faltante. La tabla 4 describe las banderas de calidad.
 - AMVA–SIATA, [guía 111, pp. 3–4](https://datos.siata.gov.co/api/access/datafile/78218#page=3). El piranómetro registra la hora en UTC y utiliza −9999 para faltantes. No se presupone que las demás redes compartan ese reloj.
 - AMVA–SIATA, [guía 108](https://datos.siata.gov.co/api/access/datafile/75416) y [guía 110](https://datos.siata.gov.co/api/access/datafile/75421). Para 367 uso −999 como faltante. En 803 reviso ausencias y valores no numéricos sin considerar todo nivel negativo como faltante.
-- Prueba técnica SIATA v1.1, §§ 3.1 y 3.2. Archivos originales de la estación 35 y del piranómetro 6004. [Código](../completitud.py) · [Resultados agregados](../resultados/completitud.json) · [Pruebas](../test_completitud.py).
+- Prueba técnica SIATA v1.1, §§ 3.1 y 3.2. Archivos originales de la estación 35 y del piranómetro 6004. [Código](../src/completitud.py) · [Resultados agregados](../resultados/completitud.json) · [Pruebas](../tests/test_completitud.py).
 
 ## 1.4. Cálculo propuesto para I1
 
@@ -77,7 +77,7 @@ Para cada estación, variable y tramo con frecuencia fija:
     informar O, E y el porcentaje si E es positivo
 ```
 
-El código trabaja sobre originales sin imputación. El argumento de frecuencia se expresa en minutos y se exigen ventanas completas. Las pruebas incluyen intervalos de uno y cinco minutos. La función anterior reproduce I1a para una frecuencia por tramo. Para el perfil de un minuto, [el piloto](../piloto_i1.py) extiende el cálculo a las cuatro estaciones.
+El código trabaja sobre originales sin imputación. El argumento de frecuencia se expresa en minutos y se exigen ventanas completas. Las pruebas incluyen intervalos de uno y cinco minutos. La función anterior reproduce I1a para una frecuencia por tramo. Para el perfil de un minuto, [el piloto](../src/piloto_i1.py) extiende el cálculo a las cuatro estaciones.
 
 ```text
 Para cada serie, iniciar R en cero y recorrer sus minutos en orden:

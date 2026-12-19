@@ -2,6 +2,21 @@
 
 El [tablero HTML](../tablero/salud.html) funciona con los agregados incluidos. Power BI es una opción para el seguimiento interno de calidad. En modo [Importación](https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data), el informe consulta una copia que debe actualizarse. Mantendría la alerta hidrológica en el centro local.
 
+## Atajo para la demostración
+
+Abrir Power BI Desktop y usar **Obtener datos → Texto/CSV** para cada tabla de la carpeta `PowerBI`. Separador coma, codificación UTF-8 y punto decimal. Si la configuración regional usa coma decimal, aplicar *Cambiar tipo → Usar configuración regional → Inglés (Estados Unidos)* en los campos numéricos. Conservar `version` como texto.
+
+| Tabla preparada | Visual sugerido |
+| --- | --- |
+| `CalidadMes.csv` | Matriz de indicadores por estación, variable y mes. Las filas de total ya se excluyeron. Usar las medidas DAX de abajo. |
+| `SerieHora.csv` | Líneas de valor y pronóstico, con límites inferior y superior. Filtrar una variable y usar fecha y hora continuas. Para lluvia usar columnas. |
+| `Pronosticos.csv` | Tabla de MAE, RMSE y cobertura por variable y modelo. La columna `elegido` identifica la alternativa seleccionada. |
+| `Rezagos.csv` | Línea de rho por rezago. Seleccionar mes 0 para el total y una sola transformación. |
+
+Usar filtros locales de cada visual o dimensiones únicas de serie y calendario. Evitar relaciones muchos a muchos entre tablas de hechos. Para revisar anomalías, filtrar horas donde `propia` o `siata` sea mayor que cero o `minutos` sea menor de 60. La columna `regla` conserva el motivo local.
+
+El cuaderno y `python reproducir.py` preparan esta carpeta. Si importaste `CalidadMes.csv` directamente, salta a las medidas. La consulta M siguiente sirve para partir de la salida completa de indicadores.
+
 ## Grano de la tabla
 
 Una fila corresponde a una versión de reglas, estación, variable y mes. El [CSV de indicadores](../resultados/indicadores.csv) también incluye una fila `Periodo` por serie. Esa fila sirve para verificar los resultados y debe excluirse del modelo mensual. Conservarla duplicaría los conteos. Para una vista por hora usaría [otra tabla de hechos](../resultados/horas.csv), relacionada por dimensiones comunes y sin unir sus filas directamente a las de mes.

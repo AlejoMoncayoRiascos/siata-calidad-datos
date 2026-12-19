@@ -3,8 +3,8 @@ from pathlib import Path
 import json
 import pandas as pd
 import numpy as np
-from reglas import leer, INDICE
-from piloto_i1 import contexto
+from src.reglas import leer, INDICE
+from src.piloto_i1 import contexto
 
 
 def rachas(mascara):

@@ -117,9 +117,13 @@ def rezagos(lluvia,nivel):
     p = bloques(lluvia,'p1').sum(min_count=5)
     b = bloques(nivel,'nivel')
     y = b.median().where(b.count()==5)
-    for nombre,s in [('nivel',y),('cambio',y.diff())]:
+    def anomalia(x):
+        # Control retrospectivo. No alimentar pronósticos con estas medias.
+        return x - x.groupby(x.index.hour).transform('mean')
+    for nombre,s in [('nivel',y),('cambio',y.diff()),('sin_ciclo',anomalia(y))]:
+        predictor = anomalia(p) if nombre == 'sin_ciclo' else p
         for lag in range(37):
-            pares = pd.concat([p,s.shift(-lag)],axis=1,keys=['x','y']).dropna()
+            pares = pd.concat([predictor,s.shift(-lag)],axis=1,keys=['x','y']).dropna()
             for mes in [0,12,1,2,3,4]:
                 sub = pares if mes==0 else pares[pares.index.month==mes]
                 yield dict(serie=nombre,mes=mes,rezago_min=lag*5,pares=len(sub),

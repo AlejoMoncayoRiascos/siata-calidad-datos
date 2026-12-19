@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from piloto_i1 import semaforo, contexto, recuento, ensayo
+from src.piloto_i1 import semaforo, contexto, recuento, ensayo
 
 
 class CasosI1(unittest.TestCase):

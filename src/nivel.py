@@ -13,7 +13,7 @@ PASO, SALTO=10,20
 MINUTOS, LLUVIA=120,0.254
 
 
-def condiciones(h,p):
+def condiciones(h,p,limite=NIVEL_CM):
     if not h.index.equals(p.index) or not h.index.to_series().diff().dropna().eq(pd.Timedelta(minutes=1)).all():
         raise ValueError('Nivel y p1 deben compartir un calendario continuo de un minuto')
     y=h.round(1)
@@ -24,7 +24,7 @@ def condiciones(h,p):
     escalon=completo & previo.lt(LLUVIA) & cambio.gt(SALTO)
     candidato=h.ge(0) & ~fuera
     return pd.DataFrame({'rango':fuera,'escalon':candidato & escalon,
-        'sin_contexto':candidato & ~completo,'negativo':h.lt(NIVEL_CM) & ~fuera},index=h.index)
+        'sin_contexto':candidato & ~completo,'negativo':h.lt(limite) & ~fuera},index=h.index)
 
 
 def motivo(f):

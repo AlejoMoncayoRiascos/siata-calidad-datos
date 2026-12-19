@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from reglas import conformidad, lluvia, temperatura, salto, racha, solar
+from src.reglas import conformidad, lluvia, temperatura, salto, racha, solar
 
 
 def serie(valores):

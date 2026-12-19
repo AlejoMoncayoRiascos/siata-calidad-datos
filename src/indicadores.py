@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import pandas as pd
 import numpy as np
-from reglas import INDICE, REDES, leer, solar, racha
+from src.reglas import INDICE, REDES, leer, solar, racha
 from .nivel import condiciones, motivo, NIVEL_CM
 from .concordancia import VERSION, cruce, etiquetas, estado, metricas, mad_previo, dividir
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from reglas import INDICE, leer
+from src.reglas import INDICE, leer
 from .concordancia import VERSION, cruce, etiquetas
 from .nivel import MINUTOS, PASO, condiciones
 

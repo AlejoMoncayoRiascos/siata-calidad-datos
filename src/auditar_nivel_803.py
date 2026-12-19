@@ -1,7 +1,7 @@
 """Auditoría exploratoria de la extracción SIATA 803. Solo biblioteca estándar.
 
-Desde la raíz del proyecto, ejecutar python auditar_nivel_803.py
-o python auditar_nivel_803.py RUTA_AL_CSV. La salida JSON solo contiene agregados.
+Desde la raíz del proyecto, ejecutar python -m src.auditar_nivel_803
+o python -m src.auditar_nivel_803 RUTA_AL_CSV. La salida JSON solo contiene agregados.
 Fuente: Prueba técnica SIATA v1.1, sección 3.2 y guía P-GAA-SIATA-110,
 tablas 1 y 2. El umbral de 20 cm es una hipótesis de trabajo.
 """

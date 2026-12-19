@@ -1,6 +1,6 @@
 import unittest
 from datetime import timedelta
-from completitud import medir, INICIO
+from src.completitud import medir, INICIO
 
 
 def caso(filas, paso=1, duracion=60):

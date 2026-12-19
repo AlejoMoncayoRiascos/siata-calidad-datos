@@ -1,6 +1,6 @@
 """Control opcional. El archivo de contraste no es necesario para calcular I2."""
 import argparse
-from reglas import leer, INDICE
+from src.reglas import leer, INDICE
 from src.nivel import condiciones, validar_listado
 
 if __name__=='__main__':

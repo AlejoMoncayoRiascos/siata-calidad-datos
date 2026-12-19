@@ -18,7 +18,7 @@ Con tres minutos ausentes probé todas las posiciones posibles de un bloque de t
 
 En p1 el error medio fue 0,1521 mm con minutos dispersos y 0,1525 mm en bloque. El P95 fue 0,762 mm en ambos diseños. El P99 sí cambió. Esto justifica observar la continuidad además del porcentaje. El experimento compara dos patrones específicos. No estima la probabilidad de una falla real. Las horas completas con código 1 podrían ser distintas de aquellas donde falla la estación.
 
-[Resultados por variable y cantidad de minutos](../resultados/errores.csv) · [Código del ensayo](../piloto_i1.py)
+[Resultados por variable y cantidad de minutos](../resultados/errores.csv) · [Código del ensayo](../src/piloto_i1.py)
 
 ## 2. Límites de la calibración
 

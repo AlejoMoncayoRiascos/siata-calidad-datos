@@ -90,6 +90,6 @@ En la estación 803 encontré **−2,5 cm** con `calidad = 1`. El archivo ya con
 - **Operador.** Marcaría la lectura en revisión junto a la última observación aceptada y su hora. Mostraría la tasa de cambio solo entre lecturas comparables, con el tiempo transcurrido y los umbrales aplicables. Pediría contrastar otras señales antes de interpretar el valor.
 - **Ciudadano.** Mostraría un mensaje breve junto a la estación y la hora de la lectura. «Estamos verificando esta medición. Con ella aún no podemos determinar el nivel del agua. Consulta los avisos oficiales de SIATA».
 
-*Cómo comprobar el ejemplo.* Con el CSV original de la estación 803 en `data/raw/`, ejecutar desde la raíz `python auditar_nivel_803.py`. El bloque `contexto_retrospectivo` del [diagnóstico](../auditar_nivel_803.py) cuenta los registros con valor exacto de −2,5 cm y código 1. La bandera adicional y los mensajes son propuestas propias para esta prueba.
+*Cómo comprobar el ejemplo.* Con el CSV original de la estación 803 en `data/raw/`, ejecutar desde la raíz `python -m src.auditar_nivel_803`. El bloque `contexto_retrospectivo` del [diagnóstico](../src/auditar_nivel_803.py) cuenta los registros con valor exacto de −2,5 cm y código 1. La bandera adicional y los mensajes son propuestas propias para esta prueba.
 
 [Cómo construí estas respuestas con apoyo de IA](../MANIFIESTO_IA.md#calidad-del-dato)
