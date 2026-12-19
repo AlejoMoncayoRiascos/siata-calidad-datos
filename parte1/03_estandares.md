@@ -16,16 +16,21 @@ Una prueba puede detectar una lectura que requiere revisión. Para declarar que 
 
 ## 1.6 · Cadena propuesta para una estación meteorológica automática
 
-Conservo el original y su código de calidad. Cada control tiene tres resultados posibles. Si pasa, sigo con las demás pruebas. Si activa una bandera, guardo la evidencia y aplico la acción de la tabla. Si falta una entrada necesaria, registro `NO_EVALUABLE` y el motivo. Una prueba sin datos de apoyo queda pendiente.
+Conservo el original y su código de calidad. Cada control tiene tres resultados posibles. Si pasa, sigo con las demás pruebas. Si activa una bandera, guardo la evidencia y aplico la acción de su etapa. Si falta una entrada necesaria, registro `NO_EVALUABLE` y el motivo. Una prueba sin datos de apoyo queda pendiente.
 
-| Etapa | Prueba y umbral | Bandera y acción |
-| --- | --- | --- |
-| 1. Malla y disponibilidad | Por estación y minuto espero una marca y una medición por variable. Detecto cero marcas, más de una o el centinela documentado, por ejemplo −999 en la 367. | `SIN_FILA`, `COLISION` o `SIN_MEDICION`. Registro la diferencia, conservo los originales y evito sumar dos veces o imputar cero. |
-| 2. Rango | Para la 367 marco humedad relativa fuera de 0–100 % o lluvia incremental menor que 0 mm después de separar centinelas. | `REV_HR` o `REV_PREC_NEG`. Verifico unidad, escala y funcionamiento antes de usar la variable. |
-| 3. Cambio temporal | Si dos horas consecutivas tienen 60 temperaturas cada una, comparo sus medias y marco una diferencia absoluta de al menos 3 °C. | `REV_T_H`. Contrasto lluvia, humedad y comportamiento de estaciones comparables. |
-| 4. Persistencia | Al completar 120 minutos consecutivos de temperatura idéntica a la precisión del CSV, emito un aviso por racha. Un hueco reinicia el conteo. | `REV_T_FIJA`. Compruebo resolución, registro y variabilidad de otras señales. |
-| 5. Coherencia interna | Con igual ventana, unidad y conjunto de muestras, compruebo si la velocidad media supera la máxima en más de 0 m/s. | `REV_VIENTO`. Reviso la definición de los campos, redondeo y sincronización. |
-| 6. Acumulación | Sumo diez incrementos de lluvia de un minuto en bloques fijos completos y reviso acumulados de al menos 30 mm. | `REV_P10`. Conservo el extremo, contrasto el pluviómetro de respaldo y, si están disponibles, el radar y las estaciones próximas. |
+| Etapa | Prueba | Umbral | Bandera |
+| --- | --- | --- | --- |
+| 1 · Malla | Contar marcas por estación y minuto | 0 filas | `SIN_FILA` |
+| 1 · Malla | Detectar marcas múltiples | Más de 1 fila por minuto | `COLISION` |
+| 1 · Disponibilidad | Interpretar el centinela de la variable | Valor = −999 en la 367 | `SIN_MEDICION` |
+| 2 · Rango | Revisar humedad relativa | <0 % o >100 % | `REV_HR` |
+| 2 · Rango | Revisar precipitación incremental tras separar el centinela | <0 mm | `REV_PREC_NEG` |
+| 3 · Cambio temporal | Diferencia absoluta de medias de temperatura de dos horas contiguas, ambas con 60 valores | ≥3 °C | `REV_T_H` |
+| 4 · Persistencia | Temperatura idéntica a la resolución del CSV. Reiniciar en cada hueco | Al alcanzar 120 minutos seguidos, una vez por racha | `REV_T_FIJA` |
+| 5 · Coherencia interna | Velocidad media menos máxima con idéntica ventana y muestras | >0 m/s | `REV_VIENTO` |
+| 6 · Acumulación | Sumar los diez incrementos de un bloque fijo completo | ≥30 mm en 10 minutos | `REV_P10` |
+
+**Acción.** En la primera etapa revisaría la adquisición sin imputar ni duplicar. Ante un rango anómalo verificaría unidad y escala. Para cambio o persistencia contrastaría sensores vecinos y otras variables. En viento confirmaría sincronización y redondeo. En lluvia conservaría el extremo y lo contrastaría con el canal redundante, radar y estaciones próximas.
 
 **Procedencia de los criterios.** La [guía SIATA 108, tablas 1–3](https://datos.siata.gov.co/api/access/datafile/75416) define las variables de la 367. La [OMM 8, vol. III, cap. 1, pp. 22–23, copia consultada de 2023](https://amc.namem.gov.mn/wp-content/uploads/WMO/1.%208_III-2023_en.pdf#page=39) distingue los controles internos de la estación de los aplicables a los registros por minuto. El [IDEAM, GDI-M005 v2, pp. 46 y 48–49](https://ideam.gov.co/sites/default/files/mapa-de-procesos/gdi-m005_manual_control_de_calidad_verificacion_v2.pdf#page=48) aporta el contraste entre variables y los criterios de cambio horario y lluvia en diez minutos para estaciones automáticas.
 

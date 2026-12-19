@@ -2,26 +2,32 @@
 
 La [OMM, mediante WDQMS](https://community.wmo.int/site/knowledge-hub/programmes-and-initiatives/wmo-integrated-global-observing-system-wigos/implementation-of-wmo-integrated-global-observing-system-wigos/wdqms-wigos-data-quality-monitoring-system), sigue la disponibilidad, la calidad y la oportunidad de las observaciones. Adopto esas tres perspectivas. I1 cuenta qué llegó. I2 evalúa cuántos minutos quedan sin objeción y I3 identifica cuáles se reportaron en tiempo real. Una observación tardía puede ser útil para investigación, aunque haya llegado después de una decisión operativa.
 
+| Comparación | Indicador publicado | Qué activa la revisión |
+| --- | --- | --- |
+| ¿Hay observaciones? | I1 · % de intervalos con valor | Una pérdida, su duración y el contexto de lluvia |
+| ¿Superan los controles? | I2 · % de pares sin objeción | Volumen de objeciones y desacuerdos |
+| ¿Llegaron a tiempo según el proveedor? | I3 · % marcado en tiempo real | Registros diferidos |
+
 ## I1. Completitud de observaciones por variable
 
-Si una fila llega con el código de dato faltante, conozco la hora que ocupa en la serie, pero sigo sin saber cuánto llovió. Para medir la completitud cuento los intervalos con un valor observado. Uso el número de filas como diagnóstico auxiliar.
+**Una sola cifra para comparar estaciones.** I1 es la cobertura del periodo. El tablero separa este porcentaje del estado de la peor hora. La duración y la lluvia previa ayudan a priorizar pérdidas y no cambian el porcentaje.
 
-| Campo | Propuesta |
+| Campo | Especificación |
 | --- | --- |
-| Nombre y dimensión | Completitud de observaciones por variable · Completitud. |
-| Objetivo | ¿En qué porcentaje de los intervalos esperados dispongo de una observación de la variable? |
-| Fórmula | **I1a = 100 × O / E**. E es el número de intervalos programados en la ventana. O es el número de esos intervalos con al menos un valor original numérico, finito y distinto del centinela de la variable. Si E es cero, informo «sin base». |
-| Unidad y periodicidad | Porcentaje por hora. Para días o meses sumo O y E por separado antes de dividir. Muestro también cuántos intervalos faltan para evitar que el redondeo oculte pérdidas. |
-| Fuente y agregación | CSV entregados y calendario de muestreo por estación y variable. En este diagnóstico uso un minuto y el reloj de cada archivo. |
-| Semáforo | Aplico el peor estado de I1a, I1b e I1c cuando corresponda y muestro los motivos empatados. Los cortes del piloto se explican abajo. |
-| Responsable y acción | Propongo que el equipo de calidad de datos identifique los intervalos afectados. Si falta la fila, revisar registros de adquisición e ingesta. Si llegó un centinela, contrastar la variable con el registro de origen y escalar a instrumentación cuando haya evidencia. Recalcular tras recuperar observaciones. |
-| Límites y sesgos | Una lectura dudosa puede estar presente. Evalúo su confiabilidad por separado. La completitud tampoco mide latencia ni exactitud del sensor. Un calendario incorrecto sesga el denominador. |
+| Nombre y dimensión de calidad | I1 · Cobertura de observaciones · Completitud. |
+| Objetivo y pregunta que responde | Detectar vacíos. ¿Qué porcentaje de los intervalos esperados tiene una medición de esta variable? |
+| Fórmula | **I1 = 100 × O / E** (campo `i1a`). E cuenta los intervalos programados y O los que tienen al menos un valor original finito distinto del centinela. Si E = 0, informar «sin base». |
+| Unidad de medida y periodicidad de cálculo | Porcentaje horario. Para días o meses dividir la suma de O por la de E y multiplicar por 100. Mostrar también E − O. |
+| Fuente de datos y nivel de agregación | CSV y calendario vigente por estación y variable. Conservar el reloj del archivo. |
+| Umbrales de semáforo y justificación | En una hora de 60 minutos, aceptable con 60, alerta con 57–59 y crítico con menos de 57. El piloto tolera hasta tres pérdidas dispersas antes de escalar. Ver excepciones y ensayo abajo. |
+| Responsable y acción correctiva asociada | Calidad localiza el intervalo. Telemetría revisa filas ausentes e instrumentación investiga centinelas. Recalcular tras recuperar datos. |
+| Limitaciones y posibles sesgos | Una lectura dudosa cuenta como presente. Un calendario incorrecto sesga E. I1 no mide precisión ni latencia. |
 
 El cero de lluvia cuenta como observación. Conservo el centinela en la fuente y lo trato como faltante en el cálculo. Excluyo valores imputados. Si hay varias lecturas en un intervalo, cuento como máximo una presencia y registro la coincidencia para revisión. Esta decisión sirve para medir cobertura y deja abierta la selección del valor para otros análisis.
 
 ### Medición y decisión
 
-Propongo un solo indicador de completitud. Su valor comparable es I1a. I1b e I1c explican cuándo elevar la prioridad de revisión. Para cada intervalo programado, P vale 1 si hay observación y 0 si falta.
+En el código I1a contiene el indicador. I1b e I1c son diagnósticos auxiliares del semáforo. Para cada intervalo programado, P vale 1 si hay observación y 0 si falta.
 
 - **I1a · Cobertura.** O es la suma de P y E el número de intervalos esperados.
 - **I1b · Continuidad.** Si hay observación, la racha R vuelve a cero. Si falta, R se incrementa en la duración del intervalo. I1b es el máximo de R alcanzado en la hora. Una pérdida que empieza en la hora anterior conserva su duración acumulada. La primera hora se mide desde el inicio del archivo.
@@ -40,6 +46,9 @@ Propongo un solo indicador de completitud. Su valor comparable es I1a. I1b e I1c
 **Dos horas reales con 95 %.** El 8 de enero de 2026 a las 11 h, p1 de la 35 tuvo una racha máxima de un minuto y quedó en alerta. El 11 de marzo a las 11 h, la 803 alcanzó tres minutos seguidos y quedó crítica por I1b. No se infiere que ocurriera una creciente. El 22 de marzo a las 00 h, la 803 tuvo 59 de 60 minutos presentes y el faltante coincidió con lluvia previa, por lo que escaló únicamente por I1c.
 
 La [revisión de normas y controles](03_estandares.md) distingue estos cortes de cobertura de los criterios para revisar una medición o publicar un acumulado completo. Por ejemplo, una hora con 95 % de lecturas puede contener un bloque de diez minutos que queda sin evaluar por falta de datos.
+
+<details>
+<summary>Comprobar I1 con los archivos de lluvia y radiación</summary>
 
 ### Contraste con los archivos entregados
 
@@ -62,21 +71,20 @@ El 8 de enero de 2026, entre las 11:00 y las 11:59 según el reloj de la estaci�
 - AMVA–SIATA, [guía 108](https://datos.siata.gov.co/api/access/datafile/75416) y [guía 110](https://datos.siata.gov.co/api/access/datafile/75421). Para 367 uso −999 como faltante. En 803 reviso ausencias y valores no numéricos sin considerar todo nivel negativo como faltante.
 - Prueba técnica SIATA v1.1, §§ 3.1 y 3.2. Archivos originales de la estación 35 y del piranómetro 6004. [Código](../src/completitud.py) · [Resultados agregados](../resultados/completitud.json) · [Pruebas](../tests/test_completitud.py).
 
-## I2 · Validez concordante
+</details>
 
-**¿Qué proporción de los minutos evaluables queda sin objeción de SIATA ni de las reglas locales?** Un desacuerdo merece revisión. El acuerdo tampoco acredita por sí solo exactitud física.
+## I2 · Validez concordante
 
 | Campo | Especificación |
 | --- | --- |
-| Dimensión y uso | Validez según los controles aplicados. Prioriza qué estación y variable requieren revisión. |
-| Unidad y frecuencia | Porcentaje mensual por estación y variable. Recalcular al publicar una nueva versión y conservar el corte anterior. |
-| Fuente | CSV originales de SIATA, [diccionario por red](../docs/diccionario.json) y pruebas por minuto v0.3, definidas abajo. |
-| Fórmula | I2 = 100 × A/N, con N = A+B+C+D. Cada minuto presente aporta una sola decisión de cada evaluador. |
-| Base | Excluir centinelas, ausencias, colisiones sin resolver y decisiones desconocidas. Informar presentes, N y presentes sin par. Si N = 0, mostrar «sin base». Para agregar meses, sumar conteos antes de dividir. |
-| Semáforo piloto | Aceptable desde 98 %, alerta desde 90 % hasta menos de 98 %, crítico por debajo de 90 %. Se aplica al porcentaje sin redondear. |
-| Justificación | Conservar los cortes del prototipo como presupuestos de revisión permite comparar versiones. Se toleran hasta dos minutos objetados por cada cien en revisión rutinaria. Más de diez por cien ameritan investigar un problema recurrente. Evaluar carga por episodios y casos confirmados antes de adoptar esos presupuestos. |
-| Responsable y acción | Calidad de datos revisa cada mes una muestra de control, investiga las dos direcciones de desacuerdo en alerta y coordina con instrumentación y operación los casos críticos. El estado orienta la auditoría y no dispara alertas hidrológicas. |
-| Sesgos | Dos evaluadores pueden compartir errores. El resultado depende del alcance de las pruebas, la frecuencia de los códigos y la selección del soporte. Comparar estaciones con variables, controles y versiones equivalentes. |
+| Nombre y dimensión de calidad | I2 · Validez concordante · Validez según los controles aplicados. |
+| Objetivo y pregunta que responde | Priorizar revisiones. ¿Qué porcentaje de los minutos comparables queda sin objeción de SIATA y de las reglas locales? |
+| Fórmula | **I2 = 100 × A / N**. N = A + B + C + D, los minutos con dos dictámenes de la tabla siguiente. Si N = 0, informar «sin base». |
+| Unidad de medida y periodicidad de cálculo | Porcentaje mensual. Para varios meses sumar conteos antes de dividir. Recalcular al versionar reglas. |
+| Fuente de datos y nivel de agregación | Minutos del CSV por estación y variable, [diccionario](../docs/diccionario.json) y controles v0.3. Excluir ausencias, centinelas, colisiones sin resolver y dictámenes desconocidos. Mostrar también los presentes sin par. |
+| Umbrales de semáforo y justificación | Aceptable ≥98 %, alerta de 90 % a menos de 98 %, crítico <90 %. Revisión rutinaria hasta dos minutos objetados por cien. Más de diez ameritan investigar recurrencia. |
+| Responsable y acción correctiva asociada | Calidad muestrea episodios de control y revisa desacuerdos en ambos sentidos. En crítico coordina con operación e instrumentación. |
+| Limitaciones y posibles sesgos | Ambos evaluadores pueden equivocarse juntos. Comparar versiones y coberturas de controles equivalentes. El acuerdo no garantiza exactitud. |
 
 | Decisión por minuto | Regla local sin objeción | Regla local objeta |
 | --- | --- | --- |
@@ -84,6 +92,9 @@ El 8 de enero de 2026, entre las 11:00 y las 11:59 según el reloj de la estaci�
 | SIATA objeta | C · D-propia | D · objeción conjunta |
 
 D-proveedor y D-propia nombran la dirección de la consulta. Ninguna celda adjudica la responsabilidad. Conservar junto a I2 el componente histórico de la fuente, 100 × (A+B)/N. La diferencia frente a I2 es exactamente 100 × B/N puntos porcentuales. Así se ve por qué un porcentaje global estable puede ocultar una carga de revisión muy distinta.
+
+<details>
+<summary>Ver reglas por variable, evidencia de acuerdo y protocolo de arbitraje</summary>
 
 **Reglas por minuto en esta versión.** Para nivel 803 uso las tres reglas reconstruidas y cotejadas contra el listado del candidato. El método estadístico se contrasta por separado en C3.
 
@@ -111,17 +122,20 @@ El árbitro revisaría evidencia independiente contemporánea, idealmente una mi
 
 Abriría una no conformidad formal únicamente con persistencia en más de un periodo, concentración frente a una base comparable y evidencia independiente de incumplimiento de una especificación acordada. Con una sola estación de nivel faltan pares de comparación espacial. Si falla una regla local, registrar la corrección, versionarla y recalcular el histórico. Comunicar también los errores propios al proveedor.
 
+</details>
+
 ## I3 · Oportunidad declarada
 
 | Campo | Especificación |
 | --- | --- |
-| Dimensión y pregunta | Oportunidad. ¿Qué proporción de minutos disponibles fue identificada por el proveedor como obtenida en tiempo real? |
-| Fórmula | I3 = 100 × T/L. T son los minutos con código de tiempo real y L los presentes únicos con clasificación temporal interpretable, incluidos los diferidos. Sin L, mostrar «sin base». |
-| Unidad y frecuencia | Porcentaje mensual por estación y variable, sobre el reloj de cada archivo. Agregar sumando T y L. |
-| Fuente y agregación | Mismo diccionario documentado arriba. Para la 803, 1 y 2 son confiables, pero solo 1 se obtuvo en tiempo real. Un dato dudoso puede ser oportuno. Una colisión sin resolver sale de L. |
-| Semáforo y justificación | Aceptable desde 99 %, alerta desde 95 % hasta menos de 99 %, crítico por debajo de 95 %. Como presupuesto piloto, revisar más de un registro diferido por cien y escalar al superar uno por veinte por el riesgo de operar sobre información antigua. |
-| Responsable y acción | Telemetría verifica retrasos y retransmisiones ante alerta. En crítico, avisa a operación y verifica rutas alternativas. Revisar cada mes y tras incidencias. |
-| Límites | Es un indicador indirecto. Para medir latencia y auditar un acuerdo de servicio hacen falta las marcas de recepción y de publicación, además de la de observación. |
+| Nombre y dimensión de calidad | I3 · Oportunidad declarada · Oportunidad. |
+| Objetivo y pregunta que responde | Identificar retrasos. ¿Qué porcentaje de los minutos interpretables reporta el proveedor en tiempo real? |
+| Fórmula | **I3 = 100 × T / L**. T cuenta los minutos marcados en tiempo real. L cuenta minutos únicos con valor y clasificación temporal interpretable, incluidos los diferidos. Si L = 0, informar «sin base». |
+| Unidad de medida y periodicidad de cálculo | Porcentaje mensual. Para varios meses sumar T y L antes de dividir. |
+| Fuente de datos y nivel de agregación | CSV y [diccionario por red](../docs/diccionario.json) por estación y variable. Excluir colisiones sin resolver. En la 803, los códigos 1 y 2 indican confiabilidad, solo 1 corresponde a tiempo real. |
+| Umbrales de semáforo y justificación | Aceptable ≥99 %, alerta de 95 % a menos de 99 %, crítico <95 %. Revisar más de un diferido por cien y escalar si superan uno de cada veinte, por riesgo de decidir con información antigua. |
+| Responsable y acción correctiva asociada | Telemetría verifica retrasos y retransmisiones. En crítico, avisa a operación y revisa rutas alternativas. |
+| Limitaciones y posibles sesgos | Un dato dudoso puede ser oportuno. Para auditar latencia real faltan las horas de recepción y publicación. El indicador depende del significado del código. |
 
 Los cortes de I2 e I3 son propuestas de gestión provisionales. [ISO/IEC 25024, resumen](https://www.iso.org/standard/35749.html) deja los niveles de clasificación al contexto y al usuario. Para validarlos contrastaría costo de revisión, omisiones confirmadas e incidentes con el equipo operativo.
 

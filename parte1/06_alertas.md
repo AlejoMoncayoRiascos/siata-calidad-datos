@@ -42,13 +42,19 @@ Comparo el acceso y los límites de los productos públicos. El alcance de cada 
 | Separar aprobación, oportunidad y motivo de duda en la API | Evita confundir tardanza con error físico | Medio | Los clientes antiguos podrían fallar. Conservar el código heredado. |
 | Advertencia visible de provisionalidad con enlace a revisiones y licencia | Reduce el uso de un corte obsoleto | Bajo | Un aviso genérico se ignora. Mostrar el campo concreto que cambió. |
 
+## Fuentes
+
+- **SIATA.** [Repositorio](https://datos.siata.gov.co/), [estación 6004 v4](https://doi.org/10.83041/JUHKI6) y guías [107, tabla 4](https://datos.siata.gov.co/api/access/datafile/78214) y [111, tabla 1](https://datos.siata.gov.co/api/access/datafile/78218). Permiten comparar acceso, banderas y reloj.
+- **IDEAM.** [DHIME](https://www.ideam.gov.co/dhime), [catálogo de estaciones](https://datos.gov.co/es/Ambiente-y-Desarrollo-Sostenible/Cat-logo-Nacional-de-Estaciones-del-IDEAM/hp9r-jxuu), [manual de control de calidad](https://www.ideam.gov.co/sites/default/files/mapa-de-procesos/gdi-m005_manual_control_de_calidad_verificacion_v2.pdf) y [política de datos abiertos](https://www.ideam.gov.co/transparencia/datos-abiertos/seccion-de-datos-abiertos).
+- **USGS.** [Acceso a datos de agua](https://api.waterdata.usgs.gov/), [campos de observación](https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/queryables?f=html), [provisionalidad](https://waterdata.usgs.gov/provisional-data-statement/) y [licencias](https://www.usgs.gov/data-management/data-licensing).
+
 # 1.12 · Cuatro riesgos adicionales
 
 | Prioridad propuesta | Vacío que merece una prueba propia | Acción y evidencia |
 | --- | --- | --- |
 | 1 | Dos canales de comunicación supuestamente independientes comparten la misma alimentación o antena. | Operación debe mapear dependencias comunes y ensayar una falla simultánea. Registrar qué barrios quedan sin aviso. |
 | 2 | El mensaje llega al dispositivo, pero personas con barreras de lenguaje, audición o conectividad no pueden actuar. | Validar comprensión con comunidades y formatos alternativos. Comprobar en simulacro quién identifica la acción y la zona. |
-| 3 | Una corrección del histórico no alcanza a quienes ya descargaron el corte previo. | Ofrecer suscripciones a rectificaciones con identificadores de versión e intervalos afectados. Probar la propagación hasta un consumidor externo. |
+| 3 | El entorno de una estación cambia sin mover el sensor. Un edificio o la expansión de la copa de un árbol pueden sombrear un piranómetro. | La red debe mantener fotografías del horizonte por orientación y repetirlas tras obras o podas. Contrastar el perfil de sombras con el horario de atenuación en días despejados antes de interpretar una tendencia. |
 | 4 | Los incidentes sin reclamación ciudadana quedan invisibles y sesgan el aprendizaje hacia sectores con mayor participación. | Contrastar reportes con muestreos independientes por territorio. Auditar la representación de zonas sin reportes. |
 
 La prioridad considera daño potencial inmediato y capacidad de detección. Son riesgos propuestos para investigar. No se atribuyen fallas a SIATA sin evidencia.

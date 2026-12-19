@@ -3,6 +3,8 @@
 Las descargas públicas se comprueban en memoria. Nunca se reemplaza la prueba.
 """
 import argparse
+import json
+from urllib.parse import urlencode
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -44,9 +46,55 @@ def cotejar(carpeta=None):
                        if estacion in (367,35) else np.nan)
 
 
-if __name__=='__main__':
+def metadatos(carpeta=None):
+    """Recuperar únicamente las versiones del inventario. No publicar contactos."""
+    inventario = pd.read_csv("docs/cortes_portal.csv", dtype={"version": str})
+    for codigo, filas in inventario.groupby("estacion"):
+        doi, version = filas.iloc[0][["doi", "version"]]
+        if carpeta:
+            respuesta = json.loads((carpeta/f"{codigo}.json").read_text(encoding="utf8"))
+        else:
+            url = ("https://datos.siata.gov.co/api/datasets/:persistentId/versions/"
+                   + version + "?" + urlencode({"persistentId": doi}))
+            with urlopen(url, timeout=40) as datos:
+                respuesta = json.load(datos)
+        bloque = respuesta["data"]
+        v = bloque.get("latestVersion", bloque)
+        identificador = f"{v['versionNumber']}.{v['versionMinorNumber']}"
+        if identificador != version or v["datasetPersistentId"] != doi or v["versionState"] != "RELEASED":
+            raise ValueError(f"Corte inesperado para {codigo}")
+        campos = {c["typeName"] for c in v["metadataBlocks"]["citation"]["fields"]}
+        archivos = {f["dataFile"]["id"]: f["dataFile"] for f in v["files"]}
+        tabla = [archivos[k] for k in filas.id_archivo]
+        fila = dict(estacion=codigo, doi=doi, version=version, archivos=len(tabla),
+                    tab_original_csv=sum(f["contentType"] == "text/tab-separated-values"
+                                         and f.get("originalFileFormat") == "text/csv" for f in tabla),
+                    periodo_en_citation="timePeriodCovered" in campos,
+                    enlace_uso_draft="version=DRAFT" in v.get("termsOfUse", ""))
+        if codigo == 6004:
+            ficha = archivos[521]
+            if carpeta:
+                pdf = (carpeta / "registro.pdf").read_bytes()
+            else:
+                with urlopen("https://datos.siata.gov.co/api/access/datafile/521", timeout=60) as datos:
+                    pdf = datos.read()
+            if len(pdf) != ficha["filesize"]:
+                raise ValueError("Tamaño distinto en la ficha 521")
+            fila.update(tipo_521=ficha["contentType"], firma_pdf=pdf.startswith(b"%PDF-"),
+                        sha256_521=sha256(pdf).hexdigest())
+        yield fila
+
+
+if __name__ == "__main__":
     cli = argparse.ArgumentParser()
-    cli.add_argument('--carpeta',type=Path,help='Copia de los originales públicos con nombre ID.csv')
-    df = pd.DataFrame(cotejar(cli.parse_args().carpeta))
-    print(df.groupby('estacion')[['filas','diferencias']].sum())
-    df.to_csv('resultados/portal.csv',index=False,float_format='%.3f', lineterminator="\n")
+    cli.add_argument("--carpeta", type=Path, help="Directorio de las copias públicas")
+    cli.add_argument("--metadatos", action="store_true", help="Auditar el catálogo sin usar la prueba")
+    args = cli.parse_args()
+    if args.metadatos:
+        datos = pd.DataFrame(metadatos(args.carpeta))
+        print(datos.drop(columns=["sha256_521"]).to_string(index=False))
+        datos.to_csv("docs/auditoria_portal.csv", index=False, lineterminator="\n")
+    else:
+        df = pd.DataFrame(cotejar(args.carpeta))
+        print(df.groupby("estacion")[["filas","diferencias"]].sum())
+        df.to_csv("resultados/portal.csv",index=False,float_format="%.3f", lineterminator="\n")

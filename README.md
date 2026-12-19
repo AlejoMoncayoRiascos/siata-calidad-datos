@@ -8,11 +8,11 @@ Abre **Explorar el tablero** para cambiar de estación y consultar los eventos. 
 
 ## Resumen ejecutivo
 
-**Recomiendo revisar primero la medición de lluvia y la referencia de nivel.** Conservaría los extremos mientras se contrastan con evidencia de campo. Las alertas del tablero orientan la revisión del dato.
+**Prioridad del turno.** Antes de respaldar una alerta, comprobar cuánto llovió y si el nivel de la quebrada tiene una referencia confiable. El tablero ayuda a decidir qué revisar primero.
 
-1. **Instrumentación · lluvia.** Dos estaciones con las mismas coordenadas de catálogo acumulan 268,60 y 846,84 mm en los mismos minutos. Aun con la mejor etiqueta de ambas, la 367 registra apenas el 31,9 % de p1 de la 35. Verificar conversión, reloj y montaje antes de usar una como respaldo. [Comparación mensual](resultados/lluvia_comun.csv)
-2. **Hidrología · nivel.** El promedio de las medianas horarias de diciembre en la 803 pasa de 20,18 a 2,66 cm al excluir los códigos 151 y 251 y volver a exigir horas completas. La aparente caída hacia abril depende del filtro. Verificar la referencia del cauce y los registros de mantenimiento. [Sensibilidad](resultados/nivel_mensual.csv)
-3. **Operación · pronóstico.** La banda de la referencia de cero lluvia incluyó 658 de 720 horas de abril, pero solo 2 de las 64 con lluvia. Para avisos, evaluar por separado la probabilidad y la cantidad de lluvia antes de fijar umbrales. [Resultados y límites](docs/analisis.md)
+1. **Comprobar los dos medidores de lluvia.** En los mismos minutos, la estación 367 registró 268,60 mm y la 35 registró 846,84 mm. El catálogo las ubica en el mismo lugar. Antes de usar una en reemplazo de la otra, instrumentación debe comprobar el montaje, el reloj y la conversión a milímetros. [Comparación](resultados/lluvia_comun.csv)
+2. **Verificar el nivel en campo.** En diciembre, el promedio de los niveles horarios de la 803 baja de 20,18 a 2,66 cm al retirar lecturas que SIATA cuestiona y exigir horas completas. Esa diferencia impide concluir que la quebrada haya bajado. Hidrología debe revisar el punto de referencia y las visitas de mantenimiento. [Cálculo](resultados/nivel_mensual.csv)
+3. **Evitar que el pronóstico decida una alerta de lluvia.** En abril, el intervalo previsto incluyó 658 de 720 mediciones horarias. Cuando llovió, solo incluyó 2 de 64. Operación debe contrastar los medidores con las demás observaciones disponibles y evaluar por separado si lloverá y cuánto. [Resultados](docs/analisis.md)
 
 [![Nivel de la 803, disponibilidad e intervalo de una hora en abril](tablero/vista_803.png)](https://alejomoncayoriascos.github.io/siata-calidad-datos/tablero/salud.html)
 
@@ -49,7 +49,7 @@ Para regenerar todo, usar Python 3.12 o 3.13, instalar `python -m pip install -r
 python reproducir.py
 ```
 
-El comando ejecuta las pruebas, calcula las tablas de los cuatro CSV, crea las [seis figuras](docs/figuras/), prepara la carpeta local `PowerBI/` y actualiza el HTML. Para reconstruir solo las figuras basta con `python -m src.figuras` y las tablas públicas. La [auditoría externa 1.9](parte1/05_auditoria.md) se reproduce aparte con `python -m src.portal` y acceso al portal. Las capturas documentan la vista de entrega. Para ejecutar solo pruebas usa `python -m unittest`. El [flujo de GitHub Actions](https://github.com/AlejoMoncayoRiascos/siata-calidad-datos/actions/workflows/tests.yml) ensaya Python 3.12 y 3.13 con las tablas públicas. Dos comprobaciones de integración requieren `data/raw/`. Solo se omiten si falta esa carpeta. El [modelo de consumo opcional](docs/consumo_power_bi.md) usa agregados. Los CSV originales, el listado de contraste particular y las conexiones empresariales quedan fuera del repositorio.
+El comando ejecuta las pruebas, calcula las tablas de los cuatro CSV, crea las [seis figuras](docs/figuras/), prepara la carpeta local `PowerBI/` y actualiza el HTML. Para reconstruir solo las figuras basta con `python -m src.figuras` y las tablas públicas. La [auditoría externa 1.9](parte1/05_auditoria.md) se reproduce aparte con `python -m src.portal` y acceso al portal. Las capturas documentan la vista de entrega. Para ejecutar solo pruebas usa `python -m unittest`. El [flujo de GitHub Actions](https://github.com/AlejoMoncayoRiascos/siata-calidad-datos/actions/workflows/tests.yml) ensaya Python 3.12 y 3.13 con las tablas públicas. Las dos comprobaciones de integración requieren `data/raw/`. Solo se omiten si falta esa carpeta. El [modelo de consumo opcional](docs/consumo_power_bi.md) usa agregados. Los CSV originales, el listado de contraste particular y las conexiones empresariales quedan fuera del repositorio.
 
 ### Comprobar sin sobrescribir
 

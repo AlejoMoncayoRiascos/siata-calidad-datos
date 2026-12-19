@@ -12,13 +12,15 @@ Si se conserva la hora de medición, un investigador puede incorporar esa lectur
 
 ## A. Aptitud para el uso
 
-El [marco de calidad de datos del Gobierno británico](https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework#core-data-quality-dimensions) recoge las dimensiones de DAMA UK. Para evaluar el caso de la quebrada elijo tres.
+Elijo tres características del modelo [ISO/IEC 25012:2008](https://www.iso.org/standard/35736.html). Las interpreto según la decisión que debe tomar una persona en el turno. Aplico el enfoque de gestión de [DAMA-DMBOK 2, capítulo de calidad de datos](https://dama.org/dama-dmbok-revision/) asignando a cada dimensión una comprobación, un responsable y una acción ante una desviación.
 
-| Dimensión | Qué significa (paráfrasis del marco) | Cómo la aplicaría a la quebrada |
+| Característica de ISO/IEC 25012 | Pregunta sobre la quebrada | Comprobación y decisión |
 | --- | --- | --- |
-| **Exactitud** | Qué tan bien representa el dato lo que ocurrió. | Compararía el nivel con una referencia confiable del mismo sitio e instante. |
-| **Oportunidad** | Si el tiempo que tarda el dato en estar disponible es adecuado para su uso. | Compararía la hora de medición y la de recepción con el plazo para emitir la alerta. |
-| **Completitud** | En qué medida están presentes los registros y valores que se esperan. | Contaría los minutos distintos con una lectura disponible frente a los minutos esperados. |
+| **Exactitud** (*accuracy*) | ¿El valor representa el nivel de agua en ese sitio e instante? | Hidrometría compara con una mira de referencia sincronizada, considerando la incertidumbre. Si discrepan, revisa el cero y la calibración. |
+| **Actualidad** (*currentness*) | ¿La lectura sigue siendo suficientemente reciente al decidir? | Operación compara la edad de la última observación con el plazo de actuación. Si está vencida, consulta otra fuente y comunica la hora de la última lectura. |
+| **Completitud** (*completeness*) | ¿Cuántos intervalos esperados tienen una medición? | Calidad cuenta minutos distintos con valor. Ante pérdidas, telemetría contrasta el registrador con la ingesta. |
+
+**Relación con las fichas.** I1 mide la completitud. I2 mide validez frente a dos controles y no certifica exactitud. I3 aproxima la oportunidad de entrega mediante el código del proveedor. Para distinguir actualidad y demora necesitaría tres horas distintas. La edad se mide desde la observación hasta la decisión y el retraso de transmisión hasta la recepción.
 
 > **Mi criterio ante los vacíos.** Si espero una lectura por minuto y en una hora recibo 20 de las 60, ¿qué pasó en los otros 40 minutos? Aunque las 20 lecturas sean exactas y lleguen a tiempo, la quebrada pudo crecer y volver a bajar durante un vacío. Con esa información no descartaría una creciente.
 
@@ -61,10 +63,12 @@ Supongamos que el sensor mide y transmite **25 °C**. Por error, una transformac
 
 ## Fuentes
 
-1. Gobierno del Reino Unido. [The Government Data Quality Framework](https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework#core-data-quality-dimensions), sección «Core data quality dimensions». La tabla resume tres dimensiones de DAMA UK y propone cómo aplicarlas al caso.
+1. Gobierno del Reino Unido. [The Government Data Quality Framework](https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework#core-data-quality-dimensions), sección «Core data quality dimensions». Uso el concepto de oportunidad de entrega como complemento al de actualidad.
 2. Sistema de Alerta Temprana de Medellín y el Valle de Aburrá (SIATA), Área Metropolitana del Valle de Aburrá. [Información de la Red de Nivel](https://doi.org/10.83041/5ZOUUO), [guía P-GAA-SIATA-110](https://datos.siata.gov.co/api/access/datafile/75421), versión 01, figura 1 y tabla 1. [Repositorio de Datos SIATA](https://datos.siata.gov.co/).
 3. JCGM. [Vocabulario Internacional de Metrología, apartado 2.41](https://jcgm.bipm.org/vim/en/2.41.html). La explicación de la trazabilidad metrológica es una paráfrasis.
 4. SIATA. Archivo de nivel de la estación 803 entregado para la prueba, diciembre de 2025 a abril de 2026. Se usó el encabezado para identificar las variables disponibles.
+5. ISO e IEC. [Ficha oficial de ISO/IEC 25012:2008](https://www.iso.org/standard/35736.html). Para la terminología usé las síntesis públicas de [exactitud y completitud](https://iso25000.com/index.php/normas-iso-25000/iso-25012) y [actualidad](https://iso25000.com/index.php/normas-iso-25000/iso-25012?start=5). Los controles son aplicaciones propuestas aquí.
+6. DAMA International. [DAMA-DMBOK, segunda edición revisada](https://dama.org/dama-dmbok-revision/), notas públicas sobre el capítulo de calidad y sus dimensiones.
 
 ---
 
