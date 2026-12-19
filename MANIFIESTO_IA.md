@@ -80,3 +80,11 @@ Confirmé que organicé los cuatro archivos originales en `data/raw/`. Los cálc
 Entre las comprobaciones pendientes están el tratamiento de `-999` como dato faltante, la distinción entre confiabilidad y oportunidad para el código 2, y la zona horaria de cada serie. La ficha del piranómetro 6004 especifica UTC. Para cruzar las otras series se debe documentar el supuesto horario utilizado.
 
 Quedan a mi cargo la elección de los indicadores, los criterios para tratar anomalías, la recomendación de modelos y la revisión de las conclusiones que sustentaré.
+
+## Contraste entre evaluadores y automatización · 18 de diciembre de 2026
+
+Propuse medir la validez concordante sin tratar a ningún evaluador como infalible. Aporté una matriz, las dos direcciones de discrepancia, κ de Cohen, un análisis de sensibilidad y un mecanismo de arbitraje con evidencia independiente. También pedí avanzar con literatura, código reproducible y commits. Usé Claude como apoyo adicional durante el análisis. La procedencia exacta de cada bandera de la matriz aportada queda por cotejar con el script de origen.
+
+ChatGPT con Codex verificó la suma de las cuatro celdas, reprodujo el cruce de magnitud y comprobó el orden temporal de marzo. El total correcto es 217 318. Mi cruce incluye más objeciones que el umbral aislado. El asistente separó la aritmética de mi tabla de los cálculos por minuto. Los 144 casos de marzo con código 1 bajo −2 cm anteceden al día 14. El asistente señaló que no se pueden usar como evidencia de un cambio posterior. El supuesto de intervención requiere una bitácora.
+
+El asistente consultó literatura sobre prevalencia, acuerdo y verificación parcial. Propuso ampliar el arbitraje a las celdas de acuerdo, incorporar I3 como aproximación de oportunidad y reutilizar el diccionario y los cortes provisionales del prototipo. Implementó el control de magnitud, una comparación con salto y MAD para C3 y un informe generado desde los agregados. El código y las pruebas se ejecutaron en su entorno. Me queda revisar los criterios, reproducirlos y decidir sobre su uso operativo. La comparación con etiquetas débiles no valida por sí misma la exactitud de los métodos.

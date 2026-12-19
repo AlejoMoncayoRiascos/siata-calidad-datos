@@ -1,5 +1,6 @@
 # 1.3. Indicadores de calidad
 
+[I2 · Validez concordante e I3 · Oportunidad declarada](I2_I3.md)
 ## I1. Completitud de observaciones por variable
 
 **Borrador del primer indicador.** Si una fila llega con el código de dato faltante, conozco la hora que ocupa en la serie, pero sigo sin saber cuánto llovió. Para medir la completitud cuento los intervalos con un valor observado. Uso el número de filas como diagnóstico auxiliar.

@@ -14,9 +14,11 @@ python piloto_i1.py
 python auditar_nivel_803.py
 python reglas.py
 python negativos_803.py
+python -m src.indicadores
+python -m src.informe
 ```
 
-Las pruebas usan casos pequeños independientes de los archivos. Para los cinco últimos comandos colocar los cuatro originales entregados, sin cambiar los nombres, en `data/raw/`. Se excluyen del repositorio mediante `.gitignore`.
+Las pruebas usan casos pequeños independientes de los archivos. Para repetir toda la cadena, colocar los cuatro originales entregados, sin cambiar los nombres, en `data/raw/`. Se excluyen del repositorio mediante `.gitignore`.
 
 - `Estacion_meteorologica_367_2025-12-01_2026-04-30.csv`
 - `Estacion_nivel_803_2025-12-01_2026-04-30.csv`
@@ -25,4 +27,4 @@ Las pruebas usan casos pequeños independientes de los archivos. Para los cinco 
 
 `completitud.py` reproduce el contraste inicial de las estaciones 35 y 6004 en `resultados/completitud.json`. `piloto_i1.py` calcula los componentes por hora, ensaya pérdidas y rezagos y regenera los cuatro CSV derivados de `resultados/`. `auditar_nivel_803.py` imprime el diagnóstico independiente de la pregunta 1.2. `reglas.py` verifica el SHA-256 completo de las copias, contrasta criterios externos y genera `resultados/reglas.json` con recuentos por control. `negativos_803.py` analiza la sensibilidad de la regla, los códigos, la lluvia previa y el ciclo diario, con salida en `resultados/negativos_803.json`. Los originales se leen sin alteraciones.
 
-Los cortes se usan para evaluar una propuesta de calidad de los datos. La calibración operativa, los indicadores I2 e I3 y el tablero siguen pendientes.
+Los cortes se usan para evaluar una propuesta de calidad de los datos. Las fichas de [I2 e I3](parte1/I2_I3.md) se conectan con [C3](docs/contraste_803.md). Los umbrales aún requieren calibración operativa.

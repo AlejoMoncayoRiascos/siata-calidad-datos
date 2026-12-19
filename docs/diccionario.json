@@ -1,0 +1,191 @@
+[
+  {
+    "estacion": "367",
+    "codigo": "1",
+    "confiabilidad": "confiable",
+    "tiempo_real": "si",
+    "alcance": "fila",
+    "interpretacion": "Registro confiable",
+    "soporte": "108 tabla 3"
+  },
+  {
+    "estacion": "367",
+    "codigo": "154",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "h",
+    "interpretacion": "Humedad relativa",
+    "soporte": "108 tabla 3"
+  },
+  {
+    "estacion": "367",
+    "codigo": "1511",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "p",
+    "interpretacion": "Precipitación meteorológica",
+    "soporte": "108 tabla 3"
+  },
+  {
+    "estacion": "367",
+    "codigo": "1567",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "vv/vv_max/dv/dv_max",
+    "interpretacion": "Magnitud y dirección del viento (interpretación combinada)",
+    "soporte": "108 combinación figura 2 y tabla 3"
+  },
+  {
+    "estacion": "35",
+    "codigo": "1",
+    "confiabilidad": "confiable",
+    "tiempo_real": "si",
+    "alcance": "fila",
+    "interpretacion": "Ambos canales",
+    "soporte": "107 tabla 4"
+  },
+  {
+    "estacion": "35",
+    "codigo": "2",
+    "confiabilidad": "confiable",
+    "tiempo_real": "no",
+    "alcance": "fila",
+    "interpretacion": "Obtenido fuera de tiempo real",
+    "soporte": "107 tabla 4"
+  },
+  {
+    "estacion": "35",
+    "codigo": "151",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "p1/p2",
+    "interpretacion": "Ambos canales",
+    "soporte": "107 tabla 4"
+  },
+  {
+    "estacion": "35",
+    "codigo": "1511",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "p1",
+    "interpretacion": "Primer pluviómetro",
+    "soporte": "107 tabla 4"
+  },
+  {
+    "estacion": "35",
+    "codigo": "1512",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "p2",
+    "interpretacion": "Segundo pluviómetro",
+    "soporte": "107 tabla 4"
+  },
+  {
+    "estacion": "35",
+    "codigo": "251",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "no",
+    "alcance": "p1/p2",
+    "interpretacion": "Ambos canales",
+    "soporte": "107 tabla 4"
+  },
+  {
+    "estacion": "35",
+    "codigo": "2512",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "no",
+    "alcance": "p2",
+    "interpretacion": "Segundo pluviómetro",
+    "soporte": "107 tabla 4"
+  },
+  {
+    "estacion": "803",
+    "codigo": "1",
+    "confiabilidad": "confiable",
+    "tiempo_real": "si",
+    "alcance": "nivel",
+    "interpretacion": "Registro confiable",
+    "soporte": "110 tabla 2"
+  },
+  {
+    "estacion": "803",
+    "codigo": "2",
+    "confiabilidad": "confiable",
+    "tiempo_real": "no",
+    "alcance": "nivel",
+    "interpretacion": "Obtenido fuera de tiempo real",
+    "soporte": "110 tabla 2"
+  },
+  {
+    "estacion": "803",
+    "codigo": "151",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "nivel",
+    "interpretacion": "Sin causa específica",
+    "soporte": "110 tabla 2"
+  },
+  {
+    "estacion": "803",
+    "codigo": "251",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "no",
+    "alcance": "nivel",
+    "interpretacion": "Sin causa específica",
+    "soporte": "110 tabla 2"
+  },
+  {
+    "estacion": "803",
+    "codigo": "1502",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "nivel",
+    "interpretacion": "Oscilación fuera de rango",
+    "soporte": "110 tabla 2"
+  },
+  {
+    "estacion": "803",
+    "codigo": "1504",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "nivel",
+    "interpretacion": "Misma descripción que 1502. Solicitar aclaración",
+    "soporte": "110 tabla 2"
+  },
+  {
+    "estacion": "803",
+    "codigo": "2502",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "no",
+    "alcance": "nivel",
+    "interpretacion": "Oscilación fuera de rango",
+    "soporte": "110 tabla 2"
+  },
+  {
+    "estacion": "6004",
+    "codigo": "1",
+    "confiabilidad": "confiable",
+    "tiempo_real": "si",
+    "alcance": "radiacion",
+    "interpretacion": "Registro confiable",
+    "soporte": "111 tabla 2"
+  },
+  {
+    "estacion": "6004",
+    "codigo": "1582",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "radiacion",
+    "interpretacion": "Valor positivo durante la noche según SIATA",
+    "soporte": "111 tabla 2 y figura 2"
+  },
+  {
+    "estacion": "6004",
+    "codigo": "1583",
+    "confiabilidad": "dudosa",
+    "tiempo_real": "si",
+    "alcance": "radiacion",
+    "interpretacion": "Supera la radiación teórica según SIATA",
+    "soporte": "111 tabla 2 y figura 2"
+  }
+]
